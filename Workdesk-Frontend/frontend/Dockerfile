@@ -22,6 +22,9 @@ ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
 # MyHE SSO: where to send the user back if the /sso/callback exchange fails.
 ARG VITE_MYHE_URL=
 ENV VITE_MYHE_URL=$VITE_MYHE_URL
+# DEV/TEST ONLY: when "true", the login screen shows role buttons that call /api/auth/dev-login.
+ARG VITE_DEV_AUTH=false
+ENV VITE_DEV_AUTH=$VITE_DEV_AUTH
 RUN npm run build
 
 # ---- Runtime stage ----

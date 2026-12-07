@@ -45,6 +45,9 @@ services:
       Smtp__From: ${SMTP_FROM:-}
       Swagger__Enabled: ${SWAGGER_ENABLED:-true}
       Seed__Enabled: ${SEED_ENABLED:-true}
+      # DEV/TEST ONLY — enables /api/auth/dev-login so the app can be signed into without MyHE.
+      # Defaults false; set DEV_AUTH=true only in a local/throwaway test deployment, never in prod.
+      DevAuth__Enabled: ${DEV_AUTH:-false}
       # MyHE SSO — federated login + directory sync (additive; existing Google/email login is unaffected)
       MyHe__TokenEndpoint: ${MYHE_TOKEN_ENDPOINT:-}
       MyHe__JwksUrl: ${MYHE_JWKS_URL:-}
@@ -75,6 +78,8 @@ services:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
         VITE_MYHE_URL: ${VITE_MYHE_URL:-}
+        # DEV/TEST ONLY — shows role buttons on the login screen that call /api/auth/dev-login.
+        VITE_DEV_AUTH: ${VITE_DEV_AUTH:-false}
     container_name: workdesk-frontend
     depends_on:
       - api
