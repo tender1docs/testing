@@ -7,6 +7,8 @@ export interface WorkdeskData {
   items: WorkdeskDoc[];
   logs: WorkdeskDoc[];
   settings: Record<string, unknown> | null;
+  /** Optimistic-concurrency version (Postgres xmin) of the settings row, to send back on save. */
+  settingsVersion?: string | null;
 }
 
 type Col = 'items' | 'logs';
@@ -24,8 +26,8 @@ export const WorkdeskApi = {
 
   remove: (col: Col, id: string) => api.del<void>(`/workdesk/${col}/${id}`),
 
-  saveSettings: (data: Record<string, unknown>) =>
-    api.put<Record<string, unknown>>('/workdesk/settings', { data }),
+  saveSettings: (data: Record<string, unknown>, version?: string | null) =>
+    api.put<{ data: Record<string, unknown>; version: string | null }>('/workdesk/settings', { data, version }),
 
   /** Suggest-as-you-type from myHE's Contact Master. A blank query returns the whole cached
    *  list (up to `max`) so the party picker can show solidly instead of flickering per keystroke. */

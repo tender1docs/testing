@@ -15,6 +15,9 @@ namespace Workdesk.Api.Controllers;
 public class WorkdeskController : ApiControllerBase
 {
     public record DocBody(JsonNode? Data);
+    /// <summary>Settings save carries the concurrency version the client last loaded (xmin) so a stale
+    /// save is rejected with 409 instead of clobbering another editor.</summary>
+    public record SettingsBody(JsonNode? Data, string? Version);
 
     /// <summary>Load the entire desk in one shot (items, logs, settings).</summary>
     [HttpGet("data")]
@@ -55,8 +58,8 @@ public class WorkdeskController : ApiControllerBase
 
     // ---- Settings (single document) ----
     [HttpPut("settings")]
-    public async Task<ActionResult<JsonNode>> PutSettings([FromBody] DocBody body, CancellationToken ct)
-        => Ok(await Mediator.Send(new PutWorkdeskSettingsCommand(body.Data), ct));
+    public async Task<ActionResult<SettingsResultDto>> PutSettings([FromBody] SettingsBody body, CancellationToken ct)
+        => Ok(await Mediator.Send(new PutWorkdeskSettingsCommand(body.Data, body.Version), ct));
 
     // ---- Audit trail (Admin-only) ----
     [HttpGet("audit")]

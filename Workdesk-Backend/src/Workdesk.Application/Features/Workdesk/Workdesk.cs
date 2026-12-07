@@ -17,7 +17,8 @@ public record WorkdeskDocDto(Guid Id, JsonNode Data);
 public record WorkdeskDataDto(
     IReadOnlyList<WorkdeskDocDto> Items,
     IReadOnlyList<WorkdeskDocDto> Logs,
-    JsonNode? Settings);
+    JsonNode? Settings,
+    string? SettingsVersion);
 
 internal static class WorkdeskAccess
 {
@@ -62,12 +63,15 @@ public class GetWorkdeskDataHandler : IRequestHandler<GetWorkdeskDataQuery, Work
         var logs = await _db.WorkdeskLogs.AsNoTracking().Where(x => x.OrganizationId == org)
             .Select(x => new { x.Id, x.DataJson }).ToListAsync(ct);
         var settings = await _db.WorkdeskSettings.AsNoTracking()
-            .Where(x => x.OrganizationId == org).Select(x => x.DataJson).FirstOrDefaultAsync(ct);
+            .Where(x => x.OrganizationId == org)
+            .Select(x => new { x.DataJson, Version = EF.Property<uint>(x, "xmin") })
+            .FirstOrDefaultAsync(ct);
 
         return new WorkdeskDataDto(
             items.Select(x => new WorkdeskDocDto(x.Id, Parse(x.DataJson))).ToList(),
             logs.Select(x => new WorkdeskDocDto(x.Id, Parse(x.DataJson))).ToList(),
-            settings is null ? null : JsonNode.Parse(settings));
+            settings is null ? null : JsonNode.Parse(settings.DataJson),
+            settings?.Version.ToString());
     }
 
     private static JsonNode Parse(string json) => JsonNode.Parse(json) ?? new JsonObject();
@@ -209,9 +213,12 @@ public class DeleteWorkdeskLogHandler : IRequestHandler<DeleteWorkdeskLogCommand
 
 // ---- Settings (single row per org) ---------------------------------------
 
-public record PutWorkdeskSettingsCommand(JsonNode? Data) : IRequest<JsonNode>;
+/// <summary>The saved settings plus the new concurrency version the caller should keep for its next save.</summary>
+public record SettingsResultDto(JsonNode Data, string? Version);
 
-public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCommand, JsonNode>
+public record PutWorkdeskSettingsCommand(JsonNode? Data, string? Version) : IRequest<SettingsResultDto>;
+
+public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCommand, SettingsResultDto>
 {
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _current;
@@ -219,7 +226,7 @@ public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCom
     public PutWorkdeskSettingsHandler(IAppDbContext db, ICurrentUser current, IAuditLogger audit)
         => (_db, _current, _audit) = (db, current, audit);
 
-    public async Task<JsonNode> Handle(PutWorkdeskSettingsCommand r, CancellationToken ct)
+    public async Task<SettingsResultDto> Handle(PutWorkdeskSettingsCommand r, CancellationToken ct)
     {
         WorkdeskAccess.RequireWrite(_current);
         var org = WorkdeskAccess.Org(_current);
@@ -236,8 +243,21 @@ public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCom
             WorkdeskAccess.RequireAdmin(_current);
 
         if (row is null) { row = new WorkdeskSetting { OrganizationId = org }; _db.WorkdeskSettings.Add(row); }
+        else if (!string.IsNullOrEmpty(r.Version) && uint.TryParse(r.Version, out var clientVersion))
+            // Optimistic concurrency: tell EF the xmin the caller started from. If another editor saved
+            // since, the UPDATE matches no row and EF raises DbUpdateConcurrencyException (-> 409 below).
+            _db.Entry(row).Property("xmin").OriginalValue = clientVersion;
+
         row.DataJson = data.ToJsonString();
-        await _db.SaveChangesAsync(ct);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictException(
+                "Someone else changed the bank settings while you were editing. Reload the latest and re-apply your change.");
+        }
 
         // Audit the save. When the bank list changed (OD limits, balances, new/removed accounts) keep the
         // before/after banks so "who changed this account" is answerable; statement-only saves just record
@@ -245,6 +265,8 @@ public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCom
         await _audit.LogAsync(AuditAction.Update, "WorkdeskSettings", row.Id,
             new { banksChanged, banksBefore = banksChanged ? previous?["banks"] : null, banksAfter = banksChanged ? data["banks"] : null },
             ct: ct);
-        return data;
+
+        var newVersion = _db.Entry(row).Property("xmin").CurrentValue?.ToString();
+        return new SettingsResultDto(data, newVersion);
     }
 }

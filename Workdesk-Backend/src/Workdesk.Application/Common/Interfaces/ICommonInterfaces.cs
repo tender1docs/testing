@@ -1,6 +1,7 @@
 using Workdesk.Domain.Entities;
 using Workdesk.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 
 namespace Workdesk.Application.Common.Interfaces;
 
@@ -15,6 +16,9 @@ public interface IAppDbContext
     DbSet<WorkdeskLog> WorkdeskLogs { get; }
     DbSet<WorkdeskSetting> WorkdeskSettings { get; }
     Task<int> SaveChangesAsync(CancellationToken ct = default);
+
+    /// <summary>Access to the change-tracker entry — needed to read/set the xmin concurrency token.</summary>
+    EntityEntry Entry(object entity);
 }
 
 /// <summary>Resolves the authenticated user from the JWT for the current request.</summary>

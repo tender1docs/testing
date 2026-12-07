@@ -84,5 +84,13 @@ public class WorkdeskSettingConfig : IEntityTypeConfiguration<WorkdeskSetting>
         b.ToTable("workdesk_settings");
         b.Property(x => x.DataJson).HasColumnType("jsonb").IsRequired();
         b.HasIndex(x => x.OrganizationId).IsUnique();
+        // Optimistic concurrency on the one shared row (all banks + statement balances): a save that
+        // started from a stale copy gets a 409 instead of silently clobbering the other editor's change.
+        // Maps Postgres' xmin system column — no schema migration needed. The helper is deprecated in
+        // favour of IsRowVersion(), but that generic path would make EF try to create the reserved xmin
+        // column; this helper is the Npgsql-sanctioned mapping, so keep it and silence just this warning.
+#pragma warning disable CS0618
+        b.UseXminAsConcurrencyToken();
+#pragma warning restore CS0618
     }
 }

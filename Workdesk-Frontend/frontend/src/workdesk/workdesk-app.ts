@@ -812,7 +812,11 @@ async function wr(col,id,data){
     render();
   }catch(e){alertMsg(e&&e.code==='quota_exceeded'?'Storage is full: delete old register entries to add more.':e&&e.code==='invalid_argument'?'You have view-only access, so changes cannot be saved.':'Could not save: '+(e&&e.message||e))}
 }
-async function saveSet(p){S.set={...S.set,...p};try{await store.saveSettings(S.set)}catch(e){alertMsg((e&&e.message)?'Could not save settings: '+e.message:'Could not save settings.')}render()}
+async function saveSet(p){S.set={...S.set,...p};try{await store.saveSettings(S.set)}catch(e){
+  // Optimistic-concurrency clash: another editor saved the shared settings row first. Reload the latest
+  // (dropping this stale change) and ask the user to re-apply, instead of silently overwriting them.
+  if(e&&e.code==='conflict'){await syncNow();alertMsg('Someone else changed the bank settings while you were editing. Reloaded the latest — please re-apply your change and save again.');return}
+  alertMsg((e&&e.message)?'Could not save settings: '+e.message:'Could not save settings.')}render()}
 
 /* Suggest-as-you-type from myHE's Contact Master, merged into the named <datalist> so typing
  * a new value still works even when the shared repo has nothing for it. */
