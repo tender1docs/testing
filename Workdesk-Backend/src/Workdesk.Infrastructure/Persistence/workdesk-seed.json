@@ -1,0 +1,2790 @@
+[
+ {
+  "path": "items/i001",
+  "data": {
+   "name": "Interest on unsecured loans",
+   "cat": "Interest",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "Cheque",
+   "due": 1,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Check for new loans. Interest sheet from Gupta Garu on the 1st.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i002",
+  "data": {
+   "name": "Sai Ram Chits (VSP) Pvt. Ltd. – SPS02T-13",
+   "cat": "Chits",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": 80000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "closed",
+   "notes": "Closed. Enter in Chits Register and take signature of the person collecting the cheque.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i003",
+  "data": {
+   "name": "Sai Ram Chits (VSP) Pvt. Ltd.",
+   "cat": "Chits",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "HDFC-6511",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": 120000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "closed",
+   "notes": "Closed November 2026.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i004",
+  "data": {
+   "name": "Waltair Club – P.S. Mastan Rao (M-253)",
+   "cat": "Club Bills",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Collect bill, verify, enter in Tally, then pay.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i005",
+  "data": {
+   "name": "Waltair Club – P.S.S. Bharath (S-1334)",
+   "cat": "Club Bills",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "KVB-6633",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Collect bill, verify, enter in Tally, then pay.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i006",
+  "data": {
+   "name": "HDFC Credit Card (SBA) •••• 4851",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "HDFC",
+   "mode": "Autodebit",
+   "due": 8,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement. Collect statement 18th–24th, take approval, enter in Tally.",
+   "ref": "•••• 4851",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i007",
+  "data": {
+   "name": "Amex Credit Card •••• 2005",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement. Collect statement 18th–24th, take approval, enter in Tally.",
+   "ref": "•••• 2005",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i008",
+  "data": {
+   "name": "SBI Credit Card •••• XX37",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "HA-9299",
+   "mode": "Online",
+   "due": 26,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement. Collect statement 18th–24th, take approval, enter in Tally.",
+   "ref": "•••• XX37",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i009",
+  "data": {
+   "name": "ICICI Credit Card (PSM) •••• 7007",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "HA-9299",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement. Collect statement 18th–24th, take approval, enter in Tally.",
+   "ref": "•••• 7007",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i010",
+  "data": {
+   "name": "ICICI Credit Card (PSM) •••• 4002",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "HA-9299",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement. Collect statement 18th–24th, take approval, enter in Tally.",
+   "ref": "•••• 4002",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i011",
+  "data": {
+   "name": "ICICI Credit Card (SBA) •••• 4005",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "ICICI",
+   "mode": "Online",
+   "due": 6,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Listed only on the Monthly Payable sheet. Activate if still in use.",
+   "ref": "•••• 4005",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i012",
+  "data": {
+   "name": "ICICI Credit Card (SBA) •••• 1004",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "ICICI",
+   "mode": "Online",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Listed only on the Monthly Payable sheet. Activate if still in use.",
+   "ref": "•••• 1004",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i013",
+  "data": {
+   "name": "SBI Credit Card (PSM) •••• 7403",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "",
+   "mode": "",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Listed only on the Monthly Payable sheet. Activate if still in use.",
+   "ref": "•••• 7403",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i014",
+  "data": {
+   "name": "HDFC Credit Card (PSM) •••• 8929",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "HDFC-3122",
+   "mode": "Online",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Listed only on the Monthly Payable sheet. Activate if still in use.",
+   "ref": "•••• 8929",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i015",
+  "data": {
+   "name": "ICICI Credit Card (PSM) •••• 2003",
+   "cat": "Credit Cards",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "",
+   "mode": "",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Listed only on the Monthly Payable sheet. Activate if still in use.",
+   "ref": "•••• 2003",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i016",
+  "data": {
+   "name": "Ramanarasiah Garu house rent",
+   "cat": "Rent",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": 1,
+   "amt": 20000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": "Muppala Amukta"
+  }
+ },
+ {
+  "path": "items/i017",
+  "data": {
+   "name": "Hyderabad office rent – Regus (HA)",
+   "cat": "Rent",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "HA-9299",
+   "mode": "NEFT",
+   "due": 15,
+   "prep": 1,
+   "amt": 90464,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": "Regus Business Centre"
+  }
+ },
+ {
+  "path": "items/i018",
+  "data": {
+   "name": "Hyderabad office rent – Regus (SBA)",
+   "cat": "Rent",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "SBA-6633",
+   "mode": "NEFT",
+   "due": 15,
+   "prep": 1,
+   "amt": 5157,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": "Regus Business Centre"
+  }
+ },
+ {
+  "path": "items/i019",
+  "data": {
+   "name": "Chennai office rent",
+   "cat": "Rent",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "KVB-6633",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": 1,
+   "amt": 15340,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet.",
+   "ref": "",
+   "party": "Coromandel Engg. Co."
+  }
+ },
+ {
+  "path": "items/i020",
+  "data": {
+   "name": "Lucknow office rent (NACOF)",
+   "cat": "Rent",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": 1,
+   "amt": 12000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet.",
+   "ref": "",
+   "party": "Harsh Srivastava"
+  }
+ },
+ {
+  "path": "items/i021",
+  "data": {
+   "name": "Ramanarasaiah Sir flat maintenance",
+   "cat": "Maintenance",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": 1,
+   "amt": 1838,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": "Pragati Parklane Residency"
+  }
+ },
+ {
+  "path": "items/i022",
+  "data": {
+   "name": "Flat 501 & 601 maintenance",
+   "cat": "Maintenance",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": 1,
+   "amt": 28440,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": "Balaji 99 Uplands Owners Welfare Assn."
+  }
+ },
+ {
+  "path": "items/i023",
+  "data": {
+   "name": "Security bill",
+   "cat": "Maintenance",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "",
+   "mode": "Cheque",
+   "due": 5,
+   "prep": 1,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Listed under cheques to prepare on the 1st; amount and payee not in sheet.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i024",
+  "data": {
+   "name": "KVB Home Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "SI",
+   "due": 5,
+   "prep": 4,
+   "amt": 191689.89,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 0836",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i025",
+  "data": {
+   "name": "ICICI Plot Loan – Madhurawada 2835",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE-Realty",
+   "bank": "ICICI-0902",
+   "mode": "SI",
+   "due": 10,
+   "prep": 4,
+   "amt": 658965,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 5727",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i026",
+  "data": {
+   "name": "ICICI Plot Loan – Tarakarama",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE-Realty",
+   "bank": "ICICI-0902",
+   "mode": "SI",
+   "due": 10,
+   "prep": 4,
+   "amt": 296030,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 4704",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i027",
+  "data": {
+   "name": "ICICI Plot Loan – Mithilapuri Colony",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE-Realty",
+   "bank": "ICICI-0902",
+   "mode": "SI",
+   "due": 10,
+   "prep": 4,
+   "amt": 417690,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 9755",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i028",
+  "data": {
+   "name": "ICICI Housing Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "ICICI-605",
+   "mode": "SI",
+   "due": 5,
+   "prep": 4,
+   "amt": 240359,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 2609",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i029",
+  "data": {
+   "name": "ICICI Land Rover Car Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "ICICI-980",
+   "mode": "SI",
+   "due": 10,
+   "prep": 4,
+   "amt": 493204,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 6251",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i030",
+  "data": {
+   "name": "KVB Godown Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "PSM-1385",
+   "mode": "SI",
+   "due": 5,
+   "prep": 4,
+   "amt": 450000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "•••• 0138",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i031",
+  "data": {
+   "name": "HDFC BMW Car Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "HDFC-3336",
+   "mode": "SI",
+   "due": 5,
+   "prep": 4,
+   "amt": 80005,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet, not on EMI sheet.",
+   "ref": "•••• 7353",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i032",
+  "data": {
+   "name": "HDFC Land Rover Car Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "HDFC-3336",
+   "mode": "SI",
+   "due": 5,
+   "prep": 4,
+   "amt": 129173,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet, not on EMI sheet.",
+   "ref": "•••• 2883",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i033",
+  "data": {
+   "name": "HDFC Toyota Loan",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "HDFC-3336",
+   "mode": "SI",
+   "due": 7,
+   "prep": 4,
+   "amt": 69839,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet, not on EMI sheet.",
+   "ref": "•••• 9839",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i034",
+  "data": {
+   "name": "HDFC Kankatala Building loan (10th)",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "SI",
+   "due": 10,
+   "prep": 4,
+   "amt": 116058,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet, not on EMI sheet.",
+   "ref": "•••• 3039",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i035",
+  "data": {
+   "name": "HDFC Kankatala Building loan (20th)",
+   "cat": "EMI",
+   "dir": "out",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "SI",
+   "due": 20,
+   "prep": 19,
+   "amt": 143839,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "review",
+   "notes": "Only on Monthly Payable sheet, not on EMI sheet.",
+   "ref": "•••• 4299",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i036",
+  "data": {
+   "name": "Overdraft interest – all banks",
+   "cat": "OD Interest",
+   "dir": "out",
+   "firm": "HE, HA, SBA",
+   "bank": "KVB-1778",
+   "mode": "Cheque",
+   "due": 31,
+   "prep": 28,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Arrange funds for OD interest at month end. Accounts: KVB-1778 & 2012, ICICI 602, 001.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i037",
+  "data": {
+   "name": "APEPDCL – BRBS Ground floor",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319121178",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i038",
+  "data": {
+   "name": "APEPDCL – BRBS 1st floor",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319121191",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i039",
+  "data": {
+   "name": "APEPDCL – Centre Godown",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319226508",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i040",
+  "data": {
+   "name": "APEPDCL – Files Godown",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319226509",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i041",
+  "data": {
+   "name": "APEPDCL – Cards Godown",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319226894",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i042",
+  "data": {
+   "name": "APEPDCL – NACOF office / printing",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319226896",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i043",
+  "data": {
+   "name": "APEPDCL – Lift",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1178",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319383818",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i044",
+  "data": {
+   "name": "APEPDCL – HE 3rd floor",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1178",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319121192",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i045",
+  "data": {
+   "name": "APEPDCL – HE 2nd floor",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1178",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319121193",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i046",
+  "data": {
+   "name": "APEPDCL – Flat 501",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1122080000389320",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i047",
+  "data": {
+   "name": "APEPDCL – Flat 601",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "112208B108389329",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i048",
+  "data": {
+   "name": "APEPDCL – Flat 504",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1122051212406260",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i049",
+  "data": {
+   "name": "APEPDCL – Vaisakhi 401 flat",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "112208B608325425",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i050",
+  "data": {
+   "name": "APEPDCL – 2835 site",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-6229",
+   "mode": "Online",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1165820505003234",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i051",
+  "data": {
+   "name": "APEPDCL – Green Building shop 2",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401811",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i052",
+  "data": {
+   "name": "APEPDCL – Green Building shop 4",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401814",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i053",
+  "data": {
+   "name": "APEPDCL – Green Building shop 5",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401815",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i054",
+  "data": {
+   "name": "APEPDCL – Green Building shop 6",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401816",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i055",
+  "data": {
+   "name": "APEPDCL – Green Building shop 7",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401817",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i056",
+  "data": {
+   "name": "APEPDCL – Green Building shop 8",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401818",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i057",
+  "data": {
+   "name": "APEPDCL – Green Building II floor (1)",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401819",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i058",
+  "data": {
+   "name": "APEPDCL – Green Building II floor (2)",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401820",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i059",
+  "data": {
+   "name": "APEPDCL – Green Building II floor (3)",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "1121031319401821",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i060",
+  "data": {
+   "name": "APEPDCL – Green Building lift",
+   "cat": "Electricity",
+   "dir": "out",
+   "firm": "HA",
+   "bank": "KVB-9299",
+   "mode": "Cheque",
+   "due": 15,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Download the bill online if not received by the 10th.",
+   "ref": "112103131940182",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i061",
+  "data": {
+   "name": "BSNL 0891-2540711",
+   "cat": "Telephone",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 19,
+   "prep": 15,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i062",
+  "data": {
+   "name": "BSNL 0891-2568349",
+   "cat": "Telephone",
+   "dir": "out",
+   "firm": "BRBS",
+   "bank": "UBI-36354",
+   "mode": "Cheque",
+   "due": 19,
+   "prep": 15,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i063",
+  "data": {
+   "name": "BSNL 0891-2540700",
+   "cat": "Telephone",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "KVB-1778",
+   "mode": "Cheque",
+   "due": 19,
+   "prep": 15,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i064",
+  "data": {
+   "name": "Airtel 9000103366 (SI)",
+   "cat": "Telephone",
+   "dir": "out",
+   "firm": "PSM",
+   "bank": "HDFC-3122",
+   "mode": "SI",
+   "due": 23,
+   "prep": 21,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i065",
+  "data": {
+   "name": "TDS payment (HE, SBA, BRBS)",
+   "cat": "Statutory",
+   "dir": "out",
+   "firm": "All",
+   "bank": "",
+   "mode": "Online",
+   "due": 7,
+   "prep": 6,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement prepared monthly.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i066",
+  "data": {
+   "name": "Professional Tax – GVMC (HE-VSP)",
+   "cat": "Statutory",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "",
+   "mode": "Online",
+   "due": 10,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i067",
+  "data": {
+   "name": "Professional Tax – Commercial Tax Dept (HE-HYD)",
+   "cat": "Statutory",
+   "dir": "out",
+   "firm": "HE",
+   "bank": "",
+   "mode": "Online",
+   "due": 10,
+   "prep": 10,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i068",
+  "data": {
+   "name": "GST payment & GSTR-3B filing",
+   "cat": "Statutory",
+   "dir": "out",
+   "firm": "All",
+   "bank": "",
+   "mode": "Online",
+   "due": 20,
+   "prep": 18,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "As per statement prepared monthly.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i069",
+  "data": {
+   "name": "Rent – Shri Ram Mobiles (PSM)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "HE",
+   "bank": "KVB-1385",
+   "mode": "Cheque",
+   "due": 3,
+   "prep": null,
+   "amt": 70800,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Dabagardens"
+  }
+ },
+ {
+  "path": "items/i070",
+  "data": {
+   "name": "Rent – Shri Ram Mobiles (PKR)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "KVB-1397",
+   "mode": "Cheque",
+   "due": 3,
+   "prep": null,
+   "amt": 23600,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Dabagardens"
+  }
+ },
+ {
+  "path": "items/i071",
+  "data": {
+   "name": "Rent – Kankatala",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "NEFT",
+   "due": 31,
+   "prep": null,
+   "amt": 215356,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Jagadamba"
+  }
+ },
+ {
+  "path": "items/i072",
+  "data": {
+   "name": "Rent – Bombay Dyeing",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": null,
+   "amt": 62422,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Jagadamba"
+  }
+ },
+ {
+  "path": "items/i073",
+  "data": {
+   "name": "Rent – Asian Paints (PSM)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "HE",
+   "bank": "Escrow A/c",
+   "mode": "RTGS",
+   "due": 31,
+   "prep": null,
+   "amt": 816067,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Gudilova"
+  }
+ },
+ {
+  "path": "items/i074",
+  "data": {
+   "name": "Rent – Asian Paints (PSB)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "SBA",
+   "bank": "Escrow A/c",
+   "mode": "RTGS",
+   "due": 31,
+   "prep": null,
+   "amt": 816067,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Gudilova"
+  }
+ },
+ {
+  "path": "items/i075",
+  "data": {
+   "name": "Rent – Asian Paints (PKR)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "Escrow A/c",
+   "mode": "RTGS",
+   "due": 31,
+   "prep": null,
+   "amt": 816067,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Gudilova"
+  }
+ },
+ {
+  "path": "items/i076",
+  "data": {
+   "name": "Rent – Siva Sankar Motors (PSM)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "HE",
+   "bank": "HDFC-3122",
+   "mode": "NEFT",
+   "due": 1,
+   "prep": null,
+   "amt": 141600,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Vizianagaram"
+  }
+ },
+ {
+  "path": "items/i077",
+  "data": {
+   "name": "Rent – Siva Sankar Motors (PKR)",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "RTGS",
+   "due": 1,
+   "prep": null,
+   "amt": 212400,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Vizianagaram"
+  }
+ },
+ {
+  "path": "items/i078",
+  "data": {
+   "name": "Rent – Ganesh 1st floor",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "UPI",
+   "due": 1,
+   "prep": null,
+   "amt": 15000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Dabagardens"
+  }
+ },
+ {
+  "path": "items/i079",
+  "data": {
+   "name": "Rent – Hotspot Mobiles",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKR",
+   "bank": "HDFC-3112",
+   "mode": "UPI",
+   "due": 1,
+   "prep": null,
+   "amt": 12000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Dabagardens"
+  }
+ },
+ {
+  "path": "items/i080",
+  "data": {
+   "name": "Rent – Overseas Minds Pvt Ltd",
+   "cat": "Rent Receipt",
+   "dir": "in",
+   "firm": "PKS",
+   "bank": "HDFC-6622",
+   "mode": "NEFT",
+   "due": 5,
+   "prep": null,
+   "amt": 90000,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Amount includes TDS.",
+   "ref": "",
+   "party": "Telangana"
+  }
+ },
+ {
+  "path": "items/i081",
+  "data": {
+   "name": "Waltair Club bills: collect, verify, enter in Tally, pay",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 1,
+   "prep": 1,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i082",
+  "data": {
+   "name": "Collect interest-on-loan sheet from Gupta Garu",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 1,
+   "prep": 1,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i083",
+  "data": {
+   "name": "Submit stock statement to bank",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 1,
+   "prep": 1,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "Day for stock statement not given in sheet.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i084",
+  "data": {
+   "name": "Send Tally data by mail",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 3,
+   "prep": 3,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i085",
+  "data": {
+   "name": "Prepare salary statement",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 3,
+   "prep": 3,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i086",
+  "data": {
+   "name": "Electricity bills: download any not received",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 10,
+   "prep": 10,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i087",
+  "data": {
+   "name": "Credit card statements: collect, take approval, enter in Tally (18th–24th)",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 18,
+   "prep": 18,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i088",
+  "data": {
+   "name": "Prepare rent bills and send to tenants",
+   "cat": "Follow-up",
+   "dir": "task",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 30,
+   "prep": 30,
+   "amt": null,
+   "var": false,
+   "est": null,
+   "freq": "monthly",
+   "months": [],
+   "status": "active",
+   "notes": "",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i089",
+  "data": {
+   "name": "LIC Bima Gold – PSM",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 28,
+   "prep": null,
+   "amt": 18579,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 4298",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i090",
+  "data": {
+   "name": "LIC Jeevan Chhaya – PSM",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 14,
+   "prep": null,
+   "amt": 10557,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    8
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 7769",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i091",
+  "data": {
+   "name": "LIC Jeevan Anand – PSM",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 28,
+   "prep": null,
+   "amt": 57427,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 2130",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i092",
+  "data": {
+   "name": "LIC Jeevan Labh – PSM",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 13,
+   "prep": null,
+   "amt": 21120,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    6
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 6558",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i093",
+  "data": {
+   "name": "HDFC Life Super Income – PSM",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 31,
+   "prep": null,
+   "amt": 306750,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 3553",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i094",
+  "data": {
+   "name": "ICICI Life Super – P.S. Nakshatra",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 12,
+   "prep": null,
+   "amt": 200000,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 6878",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i095",
+  "data": {
+   "name": "LIC Jeevan Anand – P. Kumkuma Rekha",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 28,
+   "prep": null,
+   "amt": 55244,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 1421",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i096",
+  "data": {
+   "name": "LIC New Children's Money Back – P.S. Nakshatra",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 25,
+   "prep": null,
+   "amt": 94267,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 5185",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i097",
+  "data": {
+   "name": "ICICI Elite Life Super – P.S. Nakshatra",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 9,
+   "prep": null,
+   "amt": 300000,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    8
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 2925",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i098",
+  "data": {
+   "name": "Max New York Life Gain Plus – P. Kumkuma Rekha",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 30,
+   "prep": null,
+   "amt": 7099.41,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    10
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 6738",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i099",
+  "data": {
+   "name": "HDFC ProGrowth – P. Kumkuma Rekha",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 18,
+   "prep": null,
+   "amt": 200000,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    6
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 4497",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i100",
+  "data": {
+   "name": "ICICI policy – P.S.S. Bharath",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 22,
+   "prep": null,
+   "amt": 204500,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    8
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 5055",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i101",
+  "data": {
+   "name": "LIC 821 – P.S.S. Bharath",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 7,
+   "prep": null,
+   "amt": 29571,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    7
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 9279",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i102",
+  "data": {
+   "name": "HDFC SL ProGrowth Super II – P.S.S. Bharath",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 11,
+   "prep": null,
+   "amt": 500000,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    1
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 1310",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i103",
+  "data": {
+   "name": "Bajaj policy – P.S.S. Bharath",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 28,
+   "prep": null,
+   "amt": 613505,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    12
+   ],
+   "status": "active",
+   "notes": "Next-due dates in the sheet are out of date; verify the premium is still payable.",
+   "ref": "•••• 7195",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i104",
+  "data": {
+   "name": "Canara HSBC OBC Life – P. Kumkuma Rekha",
+   "cat": "Life Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 19,
+   "prep": null,
+   "amt": 50000,
+   "var": false,
+   "est": null,
+   "freq": "quarterly",
+   "months": [
+    3,
+    6,
+    9,
+    12
+   ],
+   "status": "review",
+   "notes": "Full details not available.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i105",
+  "data": {
+   "name": "Star Health – P.S.S. Bharath",
+   "cat": "Health Insurance",
+   "dir": "out",
+   "firm": "SBA",
+   "bank": "",
+   "mode": "",
+   "due": 25,
+   "prep": null,
+   "amt": 16504,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    11
+   ],
+   "status": "active",
+   "notes": "Policy copy required. Last paid ₹16,504 from SBA on 22-11-2022.",
+   "ref": "",
+   "party": ""
+  }
+ },
+ {
+  "path": "items/i106",
+  "data": {
+   "name": "Vespa AP31 DT 5125 – P. Kumkuma Rekha",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 27,
+   "prep": null,
+   "amt": 1722,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    11
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "New India Assurance"
+  }
+ },
+ {
+  "path": "items/i107",
+  "data": {
+   "name": "Platina AP31 DR 2193 – HE",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 27,
+   "prep": null,
+   "amt": 1047,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    11
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "New India Assurance"
+  }
+ },
+ {
+  "path": "items/i108",
+  "data": {
+   "name": "Vespa AP31 CD 9192 – HE",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 27,
+   "prep": null,
+   "amt": 1091,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    11
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "New India Assurance"
+  }
+ },
+ {
+  "path": "items/i109",
+  "data": {
+   "name": "TVS AP31 EV 0237 – SBA",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 27,
+   "prep": null,
+   "amt": 4513,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    11
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "Tata AIG"
+  }
+ },
+ {
+  "path": "items/i110",
+  "data": {
+   "name": "BMW AP39 DZ 1234 – SBA (own damage)",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 10,
+   "prep": null,
+   "amt": 120132,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    2
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "Bajaj Allianz"
+  }
+ },
+ {
+  "path": "items/i111",
+  "data": {
+   "name": "Honda City AP31 AC 4444",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 30,
+   "prep": null,
+   "amt": 23524,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    3
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "Tata AIG"
+  }
+ },
+ {
+  "path": "items/i112",
+  "data": {
+   "name": "Range Rover",
+   "cat": "Vehicle Insurance",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "",
+   "due": 13,
+   "prep": null,
+   "amt": null,
+   "var": true,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    5
+   ],
+   "status": "review",
+   "notes": "Policy dates in the sheet are from 2020–2024; update with current policy.",
+   "ref": "",
+   "party": "Bajaj Allianz"
+  }
+ },
+ {
+  "path": "items/i113",
+  "data": {
+   "name": "Property tax – Kankatala (28-2-12/A)",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 37090,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086153367",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i114",
+  "data": {
+   "name": "Property tax – Kankatala (28-2-12)",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 33900,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086153352",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i115",
+  "data": {
+   "name": "Property tax – Balaji 99 – 601",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 23394,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086548044",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i116",
+  "data": {
+   "name": "Property tax – Balaji 99 – 501",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 23394,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086548029",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i117",
+  "data": {
+   "name": "Property tax – Pandurangapuram TF 401",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 10150,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086144569",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i118",
+  "data": {
+   "name": "Property tax – BRBS Building",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 128260,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086183399",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i119",
+  "data": {
+   "name": "Property tax – Giribabu Building",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 80782,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086182626",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i120",
+  "data": {
+   "name": "Property tax – CBM Compound 4F (Chakka Kamakshi Srilekha)",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 62496,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086559774",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i121",
+  "data": {
+   "name": "Property tax – Manasa",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 33900,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086153446",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i122",
+  "data": {
+   "name": "Property tax – Nakshatra (29-6-1/13)",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 89280,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086183121",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "items/i123",
+  "data": {
+   "name": "Property tax – Nakshatra (29-6-1/13/1)",
+   "cat": "Property Tax",
+   "dir": "out",
+   "firm": "",
+   "bank": "",
+   "mode": "Online",
+   "due": 30,
+   "prep": null,
+   "amt": 51322,
+   "var": false,
+   "est": null,
+   "freq": "yearly",
+   "months": [
+    4
+   ],
+   "status": "active",
+   "notes": "Full-year tax (both halves). Pay by 30 April.",
+   "ref": "1086575840",
+   "party": "GVMC"
+  }
+ },
+ {
+  "path": "settings/main",
+  "data": {
+   "holidays": [],
+   "sat24": true,
+   "buffer": 10,
+   "lead": 7
+  }
+ }
+]

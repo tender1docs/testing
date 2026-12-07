@@ -1,0 +1,34 @@
+# Secrets — never commit real environment files
+.env
+.env.local
+.env.*.local
+**/.env
+!**/.env.example
+!**/.env.production.example
+
+# .NET
+bin/
+obj/
+*.user
+
+# Node / frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Storage / data
+Workdesk-Backend/storage/
+*.log
+
+# OS / editor
+.DS_Store
+.vs/
+.idea/
+
+# Local agent / editor tooling (not part of the app)
+.claude/
+
+.fake
+# Secret env backups (e.g. .env.bak-2026-07-22) — never commit these.
+.env.bak*
+**/.env.bak*

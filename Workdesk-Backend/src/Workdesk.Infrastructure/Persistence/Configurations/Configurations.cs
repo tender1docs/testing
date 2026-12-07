@@ -1,0 +1,86 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Workdesk.Domain.Entities;
+
+namespace Workdesk.Infrastructure.Persistence.Configurations;
+
+public class OrganizationConfig : IEntityTypeConfiguration<Organization>
+{
+    public void Configure(EntityTypeBuilder<Organization> b)
+    {
+        b.ToTable("organizations");
+        b.Property(x => x.Name).HasMaxLength(200).IsRequired();
+        b.HasIndex(x => x.Slug).IsUnique();
+        b.HasQueryFilter(x => !x.IsDeleted);
+    }
+}
+
+public class UserConfig : IEntityTypeConfiguration<User>
+{
+    public void Configure(EntityTypeBuilder<User> b)
+    {
+        b.ToTable("users");
+        b.Property(x => x.Email).HasMaxLength(256).IsRequired();
+        b.HasIndex(x => x.Email).IsUnique();
+        b.HasIndex(x => x.GoogleId);
+        b.Property(x => x.FullName).HasMaxLength(120).IsRequired();
+        b.Property(x => x.Initials).HasMaxLength(4).IsRequired();
+        b.HasOne(x => x.Organization).WithMany(o => o.Users)
+            .HasForeignKey(x => x.OrganizationId).OnDelete(DeleteBehavior.Cascade);
+        b.HasQueryFilter(x => !x.IsDeleted);
+    }
+}
+
+public class RefreshTokenConfig : IEntityTypeConfiguration<RefreshToken>
+{
+    public void Configure(EntityTypeBuilder<RefreshToken> b)
+    {
+        b.ToTable("refresh_tokens");
+        b.Property(x => x.Token).HasMaxLength(256).IsRequired();
+        b.HasIndex(x => x.Token).IsUnique();
+        b.HasOne(x => x.User).WithMany(u => u.RefreshTokens)
+            .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+        b.Ignore(x => x.IsActive);
+    }
+}
+
+public class AuditLogConfig : IEntityTypeConfiguration<AuditLog>
+{
+    public void Configure(EntityTypeBuilder<AuditLog> b)
+    {
+        b.ToTable("audit_logs");
+        b.Property(x => x.EntityType).HasMaxLength(100).IsRequired();
+        b.Property(x => x.DetailsJson).HasColumnType("jsonb");
+        b.HasIndex(x => new { x.OrganizationId, x.CreatedAt });
+    }
+}
+
+public class WorkdeskItemConfig : IEntityTypeConfiguration<WorkdeskItem>
+{
+    public void Configure(EntityTypeBuilder<WorkdeskItem> b)
+    {
+        b.ToTable("workdesk_items");
+        b.Property(x => x.DataJson).HasColumnType("jsonb").IsRequired();
+        b.HasIndex(x => x.OrganizationId);
+    }
+}
+
+public class WorkdeskLogConfig : IEntityTypeConfiguration<WorkdeskLog>
+{
+    public void Configure(EntityTypeBuilder<WorkdeskLog> b)
+    {
+        b.ToTable("workdesk_logs");
+        b.Property(x => x.DataJson).HasColumnType("jsonb").IsRequired();
+        b.HasIndex(x => x.OrganizationId);
+    }
+}
+
+public class WorkdeskSettingConfig : IEntityTypeConfiguration<WorkdeskSetting>
+{
+    public void Configure(EntityTypeBuilder<WorkdeskSetting> b)
+    {
+        b.ToTable("workdesk_settings");
+        b.Property(x => x.DataJson).HasColumnType("jsonb").IsRequired();
+        b.HasIndex(x => x.OrganizationId).IsUnique();
+    }
+}

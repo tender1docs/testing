@@ -1,0 +1,109 @@
+# ---------------------------------------------------------------------------
+# Payment Desk — single-server PRODUCTION stack, built from THIS working tree.
+# Payables & receivables for the HE Group accounts team. Its own containers + DB.
+#
+# Registered in MyHE as a NEW app (key `paydesk`, https://paydesk.myhe.in) — SEPARATE from the
+# existing `workdesk` app, which this never touches. Distinct container names + compose project +
+# volume, so the two run side by side on the same box.
+#
+# Runs behind the shared myHE Caddy edge (MyHE/deploy) — there is NO Caddy here.
+# The myHE Caddy terminates TLS and routes paydesk.myhe.in to these containers
+# over the external "myhe-edge" network.
+#
+#   docker network create myhe-edge          # if not already created by the myHE compose
+#   cp .env.server.example .env               # fill in real values
+#   docker compose -f docker-compose.server.yml up -d --build
+# ---------------------------------------------------------------------------
+name: paydesk
+
+# Cap + rotate container logs everywhere (they can hold PII). MyHE 2026-08-07 audit, finding 1.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: paydesk-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-paydesk}
+      POSTGRES_USER: ${POSTGRES_USER:-paydesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-paydesk} -d ${POSTGRES_DB:-paydesk}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    logging: *default-logging
+
+  api:
+    build:
+      context: ../Workdesk-Backend
+      dockerfile: Dockerfile
+    container_name: paydesk-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-paydesk};Username=${POSTGRES_USER:-paydesk};Password=${POSTGRES_PASSWORD}"
+
+      # This app's OWN session tokens (HS256) — unrelated to the MyHE SSO assertion keys below.
+      Jwt__Secret: ${JWT_SECRET}
+      Jwt__Issuer: ${JWT_ISSUER:-PayDesk}
+      Jwt__Audience: ${JWT_AUDIENCE:-PayDeskClient}
+
+      Cors__AllowedOrigins__0: ${PUBLIC_URL:-https://paydesk.myhe.in}
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+
+      # First run only: ensures the HE Group org and seeds the 124-row schedule master from the Excel export.
+      Seed__Enabled: ${SEED_ENABLED:-true}
+      Seed__OrganizationName: ${SEED_ORG_NAME:-HE Group}
+
+      # MyHE SSO — binds to the NEW `paydesk` app in MyHE (NOT the old `workdesk`). Issuer MUST be the
+      # public myHE URL; token/jwks use the fast container-to-container address on the shared edge.
+      # ClientSecret MUST equal the secret shown in MyHE -> Admin -> Apps -> Payment Desk.
+      MyHe__TokenEndpoint: ${MYHE_TOKEN_ENDPOINT:-http://myhe-api:8080/api/sso/token}
+      MyHe__JwksUrl: ${MYHE_JWKS_URL:-http://myhe-api:8080/.well-known/jwks.json}
+      MyHe__Issuer: ${MYHE_ISSUER:-https://myhe.in}
+      MyHe__Audience: ${MYHE_AUDIENCE:-paydesk}
+      MyHe__ClientId: ${MYHE_CLIENT_ID:-paydesk}
+      MyHe__ClientSecret: ${MYHE_CLIENT_SECRET}
+      MyHe__ContactSyncKey: ${MYHE_CONTACT_SYNC_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal, edge]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    logging: *default-logging
+
+  frontend:
+    build:
+      context: ../Workdesk-Frontend/frontend
+      args:
+        VITE_API_BASE_URL: /api
+        VITE_MYHE_URL: ${VITE_MYHE_URL:-https://myhe.in}
+    container_name: paydesk-frontend
+    depends_on: [api]
+    networks: [edge]
+    restart: unless-stopped
+    logging: *default-logging
+
+networks:
+  internal:
+  edge:
+    external: true
+    name: myhe-edge
+
+volumes:
+  pgdata:

@@ -1,0 +1,207 @@
+using System.Text.Json.Nodes;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Workdesk.Application.Common.Exceptions;
+using Workdesk.Application.Common.Interfaces;
+using Workdesk.Domain.Entities;
+
+namespace Workdesk.Application.Features.Workdesk;
+
+/// <summary>One stored document (schedule item or register log) — its id plus its opaque JSON payload.</summary>
+public record WorkdeskDocDto(Guid Id, JsonNode Data);
+
+/// <summary>Everything the desk needs in one shot: the schedule, the register and the settings. The
+/// browser holds all of it in memory and runs every calculation client-side, exactly as the original
+/// single-file app did against localStorage — this just makes the store shared and durable.</summary>
+public record WorkdeskDataDto(
+    IReadOnlyList<WorkdeskDocDto> Items,
+    IReadOnlyList<WorkdeskDocDto> Logs,
+    JsonNode? Settings);
+
+internal static class WorkdeskAccess
+{
+    public static Guid Org(ICurrentUser c) =>
+        c.OrganizationId ?? throw new ForbiddenAccessException("No organization context.");
+
+    /// <summary>Admin and Uploader may edit the desk; Approver and Viewer are read-only.</summary>
+    public static void RequireWrite(ICurrentUser c)
+    {
+        if (c.Role is "Admin" or "Uploader") return;
+        throw new ForbiddenAccessException("You have view-only access, so changes cannot be saved.");
+    }
+
+    /// <summary>BRS bank accounts and their balances are Admin-only — stricter than the general
+    /// Admin-or-Uploader settings gate, per an explicit security requirement for this slice.</summary>
+    public static void RequireAdmin(ICurrentUser c)
+    {
+        if (c.Role == "Admin") return;
+        throw new ForbiddenAccessException("Only an Admin may add or edit bank accounts or their balances.");
+    }
+
+    public static JsonNode Require(JsonNode? data) =>
+        data ?? throw new ValidationException(new Dictionary<string, string[]> { ["data"] = new[] { "A document body is required." } });
+}
+
+// ---- Read everything ------------------------------------------------------
+
+public record GetWorkdeskDataQuery : IRequest<WorkdeskDataDto>;
+
+public class GetWorkdeskDataHandler : IRequestHandler<GetWorkdeskDataQuery, WorkdeskDataDto>
+{
+    private readonly IAppDbContext _db;
+    private readonly ICurrentUser _current;
+    public GetWorkdeskDataHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+
+    public async Task<WorkdeskDataDto> Handle(GetWorkdeskDataQuery q, CancellationToken ct)
+    {
+        var org = WorkdeskAccess.Org(_current);
+
+        var items = await _db.WorkdeskItems.AsNoTracking().Where(x => x.OrganizationId == org)
+            .Select(x => new { x.Id, x.DataJson }).ToListAsync(ct);
+        var logs = await _db.WorkdeskLogs.AsNoTracking().Where(x => x.OrganizationId == org)
+            .Select(x => new { x.Id, x.DataJson }).ToListAsync(ct);
+        var settings = await _db.WorkdeskSettings.AsNoTracking()
+            .Where(x => x.OrganizationId == org).Select(x => x.DataJson).FirstOrDefaultAsync(ct);
+
+        return new WorkdeskDataDto(
+            items.Select(x => new WorkdeskDocDto(x.Id, Parse(x.DataJson))).ToList(),
+            logs.Select(x => new WorkdeskDocDto(x.Id, Parse(x.DataJson))).ToList(),
+            settings is null ? null : JsonNode.Parse(settings));
+    }
+
+    private static JsonNode Parse(string json) => JsonNode.Parse(json) ?? new JsonObject();
+}
+
+// ---- Items ----------------------------------------------------------------
+
+public record UpsertWorkdeskItemCommand(Guid? Id, JsonNode? Data) : IRequest<WorkdeskDocDto>;
+
+public class UpsertWorkdeskItemHandler : IRequestHandler<UpsertWorkdeskItemCommand, WorkdeskDocDto>
+{
+    private readonly IAppDbContext _db;
+    private readonly ICurrentUser _current;
+    public UpsertWorkdeskItemHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+
+    public async Task<WorkdeskDocDto> Handle(UpsertWorkdeskItemCommand r, CancellationToken ct)
+    {
+        WorkdeskAccess.RequireWrite(_current);
+        var org = WorkdeskAccess.Org(_current);
+        var data = WorkdeskAccess.Require(r.Data);
+
+        WorkdeskItem entity;
+        if (r.Id is { } id)
+        {
+            entity = await _db.WorkdeskItems.FirstOrDefaultAsync(x => x.Id == id && x.OrganizationId == org, ct)
+                ?? throw new NotFoundException("Schedule entry", id);
+            entity.DataJson = data.ToJsonString();
+        }
+        else
+        {
+            entity = new WorkdeskItem { OrganizationId = org, DataJson = data.ToJsonString() };
+            _db.WorkdeskItems.Add(entity);
+        }
+        await _db.SaveChangesAsync(ct);
+        return new WorkdeskDocDto(entity.Id, data);
+    }
+}
+
+public record DeleteWorkdeskItemCommand(Guid Id) : IRequest<Unit>;
+
+public class DeleteWorkdeskItemHandler : IRequestHandler<DeleteWorkdeskItemCommand, Unit>
+{
+    private readonly IAppDbContext _db;
+    private readonly ICurrentUser _current;
+    public DeleteWorkdeskItemHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+
+    public async Task<Unit> Handle(DeleteWorkdeskItemCommand r, CancellationToken ct)
+    {
+        WorkdeskAccess.RequireWrite(_current);
+        var org = WorkdeskAccess.Org(_current);
+        var entity = await _db.WorkdeskItems.FirstOrDefaultAsync(x => x.Id == r.Id && x.OrganizationId == org, ct);
+        if (entity is not null) { _db.WorkdeskItems.Remove(entity); await _db.SaveChangesAsync(ct); }
+        return Unit.Value;
+    }
+}
+
+// ---- Logs -----------------------------------------------------------------
+
+public record UpsertWorkdeskLogCommand(Guid? Id, JsonNode? Data) : IRequest<WorkdeskDocDto>;
+
+public class UpsertWorkdeskLogHandler : IRequestHandler<UpsertWorkdeskLogCommand, WorkdeskDocDto>
+{
+    private readonly IAppDbContext _db;
+    private readonly ICurrentUser _current;
+    public UpsertWorkdeskLogHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+
+    public async Task<WorkdeskDocDto> Handle(UpsertWorkdeskLogCommand r, CancellationToken ct)
+    {
+        WorkdeskAccess.RequireWrite(_current);
+        var org = WorkdeskAccess.Org(_current);
+        var data = WorkdeskAccess.Require(r.Data);
+
+        WorkdeskLog entity;
+        if (r.Id is { } id)
+        {
+            entity = await _db.WorkdeskLogs.FirstOrDefaultAsync(x => x.Id == id && x.OrganizationId == org, ct)
+                ?? throw new NotFoundException("Register entry", id);
+            entity.DataJson = data.ToJsonString();
+        }
+        else
+        {
+            entity = new WorkdeskLog { OrganizationId = org, DataJson = data.ToJsonString() };
+            _db.WorkdeskLogs.Add(entity);
+        }
+        await _db.SaveChangesAsync(ct);
+        return new WorkdeskDocDto(entity.Id, data);
+    }
+}
+
+public record DeleteWorkdeskLogCommand(Guid Id) : IRequest<Unit>;
+
+public class DeleteWorkdeskLogHandler : IRequestHandler<DeleteWorkdeskLogCommand, Unit>
+{
+    private readonly IAppDbContext _db;
+    private readonly ICurrentUser _current;
+    public DeleteWorkdeskLogHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+
+    public async Task<Unit> Handle(DeleteWorkdeskLogCommand r, CancellationToken ct)
+    {
+        WorkdeskAccess.RequireWrite(_current);
+        var org = WorkdeskAccess.Org(_current);
+        var entity = await _db.WorkdeskLogs.FirstOrDefaultAsync(x => x.Id == r.Id && x.OrganizationId == org, ct);
+        if (entity is not null) { _db.WorkdeskLogs.Remove(entity); await _db.SaveChangesAsync(ct); }
+        return Unit.Value;
+    }
+}
+
+// ---- Settings (single row per org) ---------------------------------------
+
+public record PutWorkdeskSettingsCommand(JsonNode? Data) : IRequest<JsonNode>;
+
+public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCommand, JsonNode>
+{
+    private readonly IAppDbContext _db;
+    private readonly ICurrentUser _current;
+    public PutWorkdeskSettingsHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+
+    public async Task<JsonNode> Handle(PutWorkdeskSettingsCommand r, CancellationToken ct)
+    {
+        WorkdeskAccess.RequireWrite(_current);
+        var org = WorkdeskAccess.Org(_current);
+        var data = WorkdeskAccess.Require(r.Data);
+
+        var row = await _db.WorkdeskSettings.FirstOrDefaultAsync(x => x.OrganizationId == org, ct);
+
+        // Bank accounts are the security-sensitive slice of this otherwise-opaque blob: only an Admin
+        // may add/edit an account. Statement balances (stmt) are operational data the accounts team
+        // records against those accounts, so they follow the general Admin-or-Uploader write gate above.
+        var previous = row is null ? null : JsonNode.Parse(row.DataJson);
+        if (previous?["banks"]?.ToJsonString() != data["banks"]?.ToJsonString())
+            WorkdeskAccess.RequireAdmin(_current);
+
+        if (row is null) { row = new WorkdeskSetting { OrganizationId = org }; _db.WorkdeskSettings.Add(row); }
+        row.DataJson = data.ToJsonString();
+        await _db.SaveChangesAsync(ct);
+        return data;
+    }
+}

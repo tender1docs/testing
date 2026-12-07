@@ -1,0 +1,150 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+.dark {
+  color-scheme: dark;
+}
+
+html, body, #root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  @apply bg-[#0B0F12] text-slate-100;
+}
+
+/* Quiet, slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d6dade transparent;
+}
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: #d6dade; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: #b9bfc6; background-clip: padding-box; }
+.dark *::-webkit-scrollbar-thumb { background: #2a3138; background-clip: padding-box; }
+
+/* Accessibility focus ring — in @layer base so element-level `outline-none`
+   (e.g. the search input) and component focus rings can override it cleanly
+   instead of the teal outline stacking/overflowing on top of them. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #18181b;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Clickables show the hand cursor — Tailwind's Preflight doesn't set it on <button>. */
+  button:not(:disabled), [role='button']:not([aria-disabled='true']), label[for], summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* Surface helpers tuned to the screenshots */
+.surface { @apply bg-white border border-line rounded-2xl shadow-card; }
+.dark .surface { @apply bg-[#12181D] border-[#1F262C]; }
+
+/* ---------------------------------------------------------------------------
+   Hover hint under icon controls.
+   The label is read straight off `aria-label` (or `data-tip` for non-buttons),
+   so every icon-only button in the app gets a tooltip with no JSX change.
+   Pointer devices only — a tap on mobile would leave it stuck open.
+   Opt out on a single element with `data-tip=""`.
+--------------------------------------------------------------------------- */
+@media (hover: hover) {
+  :where(button[aria-label]:not(:disabled):not([data-tip='']),
+  [data-tip]:not([data-tip=''])) {
+    position: relative;
+  }
+
+  button[aria-label]:not(:disabled):not([data-tip=''])::after,
+  [data-tip]:not([data-tip=''])::after {
+    content: attr(aria-label);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    max-width: 15rem;
+    width: max-content;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: normal;   /* wraps at max-width instead of spilling out of the box */
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease 0.3s;
+  }
+  [data-tip]:not([data-tip=''])::after { content: attr(data-tip); }
+
+  button[aria-label]:not(:disabled):not([data-tip='']):hover::after,
+  button[aria-label]:not(:disabled):not([data-tip='']):focus-visible::after,
+  [data-tip]:not([data-tip='']):hover::after,
+  [data-tip]:not([data-tip='']):focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* ── Checkboxes ─────────────────────────────────────────────────────────────
+   Native checkboxes render as a faint hairline on Windows, so nobody could
+   see what was tickable. appearance:none + an explicit border makes every
+   checkbox in the app clearly visible on any OS; per-input utility classes
+   still size them, and [type=checkbox] outranks single-class utilities. */
+input[type='checkbox'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1.5px solid #64748b;
+  border-radius: 0.3rem;
+  background-color: #fff;
+  cursor: pointer;
+  position: relative;
+}
+input[type='checkbox']:checked {
+  background-color: #18181b;
+  border-color: #18181b;
+}
+input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+}
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+input[type='checkbox']:focus-visible {
+  outline: 2px solid #18181b;
+  outline-offset: 2px;
+}
+.dark input[type='checkbox'] {
+  background-color: #12181D;
+  border-color: #94a3b8;
+}
+.dark input[type='checkbox']:checked {
+  background-color: #18181b;
+  border-color: #18181b;
+}

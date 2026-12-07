@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: workdesk-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-workdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-workdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-workdesk}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-workdesk} -d ${POSTGRES_DB:-workdesk}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: workdesk-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-workdesk};Username=${POSTGRES_USER:-workdesk};Password=${POSTGRES_PASSWORD:-workdesk}"
+      Jwt__Secret: ${JWT_SECRET}
+      Jwt__Issuer: ${JWT_ISSUER:-Workdesk}
+      Jwt__Audience: ${JWT_AUDIENCE:-WorkdeskClient}
+      Encryption__Key: ${ENCRYPTION_KEY}
+      Storage__Local__RootPath: /app/storage
+      Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      Google__RedirectUri: ${GOOGLE_REDIRECT_URI:-}
+      Google__DriveFolderId: ${GOOGLE_DRIVE_FOLDER_ID:-}
+      Google__DriveMasterFolderId: ${GOOGLE_DRIVE_MASTER_FOLDER_ID:-}
+      Google__DriveRecycleBinFolderId: ${GOOGLE_DRIVE_RECYCLE_FOLDER_ID:-}
+      RecycleBin__RetentionDays: ${RECYCLE_RETENTION_DAYS:-30}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:-}
+      Swagger__Enabled: ${SWAGGER_ENABLED:-true}
+      Seed__Enabled: ${SEED_ENABLED:-true}
+      # MyHE SSO — federated login + directory sync (additive; existing Google/email login is unaffected)
+      MyHe__TokenEndpoint: ${MYHE_TOKEN_ENDPOINT:-}
+      MyHe__JwksUrl: ${MYHE_JWKS_URL:-}
+      MyHe__Issuer: ${MYHE_ISSUER:-}
+      MyHe__Audience: ${MYHE_AUDIENCE:-workdesk}
+      MyHe__ClientId: ${MYHE_CLIENT_ID:-workdesk}
+      MyHe__ClientSecret: ${MYHE_CLIENT_SECRET:-}
+      MyHe__SyncApiKey: ${MYHE_SYNC_API_KEY:-}
+    volumes:
+      - storage:/app/storage
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # lets the container reach a MyHE instance on the host (dev)
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+
+  # The frontend already exists in this repo. Point `context` at its folder.
+  # It must produce a container that serves the built SPA on port 80.
+  frontend:
+    build:
+      context: ${FRONTEND_CONTEXT:-../Workdesk-Frontend/frontend}
+      args:
+        # VITE_* values are baked into the SPA at BUILD time (a static bundle has no runtime env).
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+        VITE_MYHE_URL: ${VITE_MYHE_URL:-}
+    container_name: workdesk-frontend
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: workdesk-nginx
+    depends_on:
+      - api
+      - frontend
+    ports:
+      - "${GATEWAY_PORT:-8081}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

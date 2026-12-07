@@ -1,0 +1,197 @@
+/* The payment desk, ported verbatim from the original single-file workbook app and scoped under .wd so
+   its global element rules never touch the myHE React chrome. Monochrome palette (graphite/ink), with
+   red reserved for overdue — the only colour that carries meaning. */
+.wd{
+  --bg:#ffffff; --ink:#101418; --mute:#5b6672; --line:#e3e7eb; --soft:#f4f6f8;
+  --y:#18181b;   /* key-figure slab / active tab / today — graphite instead of the old warm yellow */
+  --yi:#ffffff;
+  --in:#5c5c62;  /* money in — a mid-grey, distinct from ink but still monochrome */
+  --bad:#c8321f; /* overdue — the one functional colour */
+  --ok:#26262b;
+  background:var(--bg); color:var(--ink);
+  font:16px/1.55 Inter,system-ui,sans-serif; overflow-x:clip;
+}
+.wd *{box-sizing:border-box;min-width:0}
+.wd .band{padding:clamp(18px,2.4vw,32px) max(3vw,16px)}
+.wd .wrap{max-width:1240px;margin:0 auto}
+.wd h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.wd h2{font-size:20px;margin:0 0 12px;font-weight:700}
+.wd h3{font-size:16px;margin:0 0 8px}
+.wd .mute{color:var(--mute)}.wd .small{font-size:13px}
+.wd .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wd .shell{display:flex;align-items:stretch}
+.wd nav.side{position:sticky;top:64px;align-self:flex-start;flex:none;width:220px;height:calc(100vh - 64px);overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:14px 10px;z-index:4}
+.wd nav.side a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;font-weight:600;border-radius:8px;transition:background .12s,color .12s}
+.wd nav.side a:hover{background:var(--soft);color:var(--ink)}
+.wd nav.side a.on{color:var(--ink);background:var(--soft);font-weight:700}
+.wd nav.side .navbtn{flex:none;margin-top:8px;display:flex;align-items:center;gap:7px;padding:10px 12px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:600;cursor:pointer;transition:background .12s,color .12s}
+.wd nav.side .navbtn:hover{background:var(--soft);color:var(--ink)}
+.wd nav.side .navbtn:disabled{opacity:.6;cursor:default}
+.wd .side-rz{flex:none;width:6px;margin-left:-3px;cursor:col-resize;position:relative;z-index:5}
+.wd .side-rz::after{content:'';position:absolute;top:64px;bottom:0;left:2px;right:2px;border-radius:2px}
+.wd .side-rz:hover::after{background:var(--line)}
+.wd .main-col{flex:1 1 auto;min-width:0}
+@media(max-width:760px){
+  .wd .shell{flex-direction:column}
+  .wd nav.side{position:sticky;top:64px;width:100%!important;height:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:0 max(3vw,16px)}
+  .wd nav.side a{padding:14px 14px 12px;border-radius:0;border-left:0;border-bottom:3px solid transparent}
+  .wd nav.side a.on{background:none;border-color:var(--y)}
+  .wd .side-rz{display:none}
+}
+.wd .slab{background:var(--y);color:var(--yi);padding:0 .18em;border-radius:4px}
+.wd .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0}
+.wd .kpi{background:var(--bg);padding:14px 16px}
+.wd .kpi b{display:block;font-size:clamp(18px,2.2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wd .kpi span{font-size:13px;color:var(--mute)}
+.wd .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.wd .grid2{grid-template-columns:minmax(0,1fr)}}
+.wd .fig{position:relative;min-height:280px}.wd .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.wd .card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.wd .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.wd .list{list-style:none;margin:0;padding:0}
+.wd .list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wd .list .d{flex:none;width:58px;font-weight:700;font-variant-numeric:tabular-nums}
+.wd .list .t{flex:1}.wd .list .t small{display:block;color:var(--mute);font-size:13px}
+.wd .bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.wd .bar i{display:block;height:12px;border-radius:3px;background:var(--ink)}
+.wd .bar i.in{background:var(--in)}.wd .bar .tr{background:var(--soft);border-radius:3px}
+.wd .bar.compact{grid-template-columns:1fr auto;padding:3px 0;font-size:13px}
+.wd .grid21{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
+@media(max-width:900px){.wd .grid21{grid-template-columns:1fr}}
+.wd .daypanel{max-height:560px;overflow-y:auto;container-type:inline-size}
+/* The day panel's table reflows to the stacked label:value layout once ITS OWN column gets narrow
+   (e.g. squeezed beside the calendar), not just when the whole viewport is mobile-width — a container
+   query instead of @media(max-width:600px) below, since that only reacts to viewport width. */
+@container (max-width:560px){
+  .wd .daypanel .stack thead{display:none}
+  .wd .daypanel .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .wd .daypanel .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .wd .daypanel .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}
+  .wd .daypanel .stack td:empty{display:none}
+}
+.wd select.monthSel{width:auto;min-width:170px;font-weight:700}
+.wd .n7box{padding:16px}
+.wd .n7scroll{max-height:320px;overflow-y:auto;padding-right:4px}
+.wd button.eye{min-height:auto;padding:2px;border:0;background:none;color:var(--mute);cursor:pointer;vertical-align:middle}
+.wd button.eye:hover{color:var(--ink)}
+.wd .viewg .vr{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.wd .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.wd .pill.bad{background:var(--bad);color:#fff}.wd .pill.ok{color:var(--ok)}.wd .pill.in{color:var(--in)}
+.wd .pill.part{background:var(--y);color:var(--yi)}.wd .pill.rev{outline:1px dashed var(--mute)}
+.wd button,.wd .btn{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.wd button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wd button.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.wd button:focus-visible,.wd input:focus-visible,.wd select:focus-visible,.wd textarea:focus-visible,.wd a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wd input,.wd select,.wd textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;width:100%}
+.wd select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235b6672' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.wd label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.wd label>input,.wd label>select,.wd label>textarea{margin-top:4px;color:var(--ink)}
+.wd .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.wd .form .full{grid-column:1/-1}
+.wd table{width:100%;border-collapse:collapse;font-size:14px}
+.wd th{text-align:left;font-size:12px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink);padding:6px 8px}
+.wd td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+/* All Bank Balances is a wide 12-column sheet — denser, and it fits the screen: headers wrap to keep
+   columns narrow, only the figures stay on one line. One table; the Type column merges into a single
+   OD/CA cell per group (no banner rows, no per-type subtotals). */
+.wd .brsbal{font-size:13px}
+.wd .brsbal th,.wd .brsbal td{padding:7px 7px}
+.wd .brsbal th{white-space:normal;vertical-align:bottom}
+.wd .brsbal td.num{white-space:nowrap}
+.wd .brsbal th:first-child,.wd .brsbal td:first-child{padding-left:4px}
+.wd .brsbal tr.subt td{border-top:1px solid var(--ink);background:#fafafa;font-weight:700}
+/* Single table, with vertical gridlines; account type (OD/CA) merged into one cell per group. */
+.wd .brsbal th,.wd .brsbal td{border-left:1px solid var(--line)}
+.wd .brsbal th:last-child,.wd .brsbal td:last-child{border-right:1px solid var(--line)}
+.wd .brsbal .grpcell{vertical-align:middle;text-align:center;font-weight:700;background:var(--soft);white-space:nowrap}
+.wd tr.done td{color:var(--mute)}
+.wd tfoot td{font-weight:800;border-top:2px solid var(--ink)}
+.wd .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.wd .cal .h{font-size:12px;font-weight:700;color:var(--mute);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.wd .cal .c{min-height:72px;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--bg);text-align:left;font-size:12px;border-radius:0;display:flex;flex-direction:column;gap:2px;align-items:stretch}
+.wd .cal .c.x{background:var(--soft);color:var(--mute)}
+.wd .cal .c.hol{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--bg) 6px 12px)}
+.wd .cal .c.today .dn{background:var(--y);color:var(--yi);border-radius:4px;padding:0 5px}
+.wd .cal .c.sel{outline:3px solid var(--ink);outline-offset:-3px}
+.wd .cal .dn{font-weight:800;font-size:14px;align-self:flex-start}
+.wd .cal .o{font-weight:700;font-variant-numeric:tabular-nums}
+.wd .cal .i{color:var(--in);font-weight:700}.wd .cal .p{color:var(--mute)}.wd .cal .od{color:var(--bad);font-weight:700}
+.wd .cal .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+@media(max-width:700px){.wd .cal .c{min-height:64px;padding:4px}.wd .cal .nm,.wd .cal .p{display:none}.wd .cal .o,.wd .cal .i{font-size:11px}}
+.wd .chips{display:flex;gap:6px;flex-wrap:wrap}.wd .chips button.on{background:var(--ink);color:var(--bg)}
+.wd dialog{border:0;border-radius:0;margin:0 0 0 auto;padding:0;height:100vh;max-height:100vh;overflow:auto;width:min(820px,96vw);background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px #0006;transform:translateX(100%);transition:transform .22s ease}
+.wd dialog.show{transform:translateX(0)}
+/* .mid = centred modal (used by Add entry), as opposed to the default right-side drawer. */
+.wd dialog.mid{margin:auto;height:auto;max-height:92vh;width:min(680px,94vw);border-radius:16px;box-shadow:0 24px 70px #0007;transform:translateY(14px) scale(.98)}
+.wd dialog.mid.show{transform:none}
+.wd dialog.mid.wide{width:min(980px,96vw)}
+.wd .acctbtn{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;text-align:left;display:inline-flex;align-items:center;gap:6px}
+.wd .acctbtn:hover b{text-decoration:underline}
+.wd .acctbtn .eye,.wd .acctbtn svg{opacity:.5}
+.wd .daygrid input{width:100%;min-width:0}
+.wd .daygrid td{padding:4px 6px}
+.wd .brsbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.wd .brsbar .chips{display:flex;flex-wrap:wrap;gap:6px}
+.wd .brsbar select,.wd .brsbar input[type=date]{width:auto;min-width:0;flex:0 0 auto;min-height:36px}
+.wd .brsbar input[type=date]{padding:4px 8px}
+.wd .brsbar select{padding:4px 30px 4px 10px}
+.wd .brsbar #brsBank{min-width:200px;max-width:300px}
+.wd .brsbar #brsPeriodSel{min-width:168px;max-width:220px}
+.wd .brsbar input[type=date]{max-width:148px}
+.wd .brsbar .sm{padding:5px 10px}
+.wd dialog::backdrop{background:#10141899}
+.wd dialog .in{padding:20px}
+.wd dialog .ft{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+/* In-dialog validation error (the app banner is hidden behind the modal backdrop). */
+.wd .dlgerr{margin:0 20px;padding:9px 12px;border-radius:9px;background:#fdecea;border:1px solid var(--bad);color:var(--bad);font-size:13px;font-weight:600}
+.wd .dlgerr.hide{display:none}
+/* Small, semi-transparent confirmation toast (replaces the old full-panel "Sent for approval").
+   Bottom-centre, auto-dismiss, out of the way. */
+.wd .wdtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(12px);z-index:60;max-width:min(420px,90vw);padding:10px 16px;border-radius:10px;background:color-mix(in srgb,var(--ink) 86%,transparent);color:var(--bg);font-size:13px;font-weight:600;box-shadow:0 10px 30px #0004;opacity:0;pointer-events:none;transition:opacity .22s ease-out,transform .22s cubic-bezier(.22,1,.36,1)}
+.wd .wdtoast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){.wd .wdtoast{transition:opacity .15s linear;transform:translateX(-50%)}.wd .wdtoast.show{transform:translateX(-50%)}}
+/* Pending-approval count on the Admin tab. */
+.wd .navbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+/* Not-yet-approved rows on the Day statement — visible but muted, out of the totals. */
+.wd tr.pending{opacity:.6}
+.wd tr.pending td{font-style:italic}
+.wd .rowclick{cursor:pointer}
+.wd tr.rowclick:hover{background:var(--soft)}
+.wd li.rowclick:hover{background:var(--soft)}
+.wd .note{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:14px}
+.wd .note.warn{background:var(--y);color:var(--yi)}
+.wd .ins li{display:block}.wd .ins b{font-variant-numeric:tabular-nums}
+.wd .hide{display:none!important}
+.wd pre,.wd .scroll{overflow-x:auto}
+@media(max-width:600px){
+  .wd table{font-size:13px}
+  .wd .stack thead{display:none}
+  .wd .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .wd .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .wd .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}
+  .wd .stack td:empty{display:none}
+  .wd .bar{grid-template-columns:90px 1fr auto}
+}
+@media(prefers-reduced-motion:no-preference){.wd .view{animation:wdf .25s ease-out}@keyframes wdf{from{opacity:0;transform:translateY(4px)}}}
+
+/* BRS "Print" (triggered by printBrs() in workdesk-app.ts, which toggles this class): only the
+   statement table, not the myHE chrome, nav, KPIs or filters around it. Unscoped from .wd on purpose
+   — the surrounding app chrome this must hide lives outside it — but gated on body.wd-print-brs so
+   it never touches an ordinary print of any other page. */
+@media print{
+  body.wd-print-brs *{visibility:hidden}
+  body.wd-print-brs #brsPrint,body.wd-print-brs #brsPrint *{visibility:visible}
+  /* Centre the sheet on the landscape page and let every column fit — headers wrap, figures don't,
+     small type and tight cells so nothing is cut off at the right edge. */
+  body.wd-print-brs #brsPrint{position:absolute;left:0;top:0;width:100%;text-align:center}
+  body.wd-print-brs #brsPrint table{width:100%;margin:0 auto;font-size:9px;table-layout:auto}
+  body.wd-print-brs #brsPrint th,body.wd-print-brs #brsPrint td{border:1px solid #000!important;padding:2px 4px;white-space:normal;text-align:left;vertical-align:top}
+  body.wd-print-brs #brsPrint th.num,body.wd-print-brs #brsPrint td.num{text-align:right}
+  body.wd-print-brs #brsPrint td.num{white-space:nowrap}
+  /* No eye icons on paper — just the bank name. */
+  body.wd-print-brs #brsPrint .acctbtn{display:inline;border:0;padding:0;font:inherit;color:#000}
+  body.wd-print-brs #brsPrint .acctbtn svg{display:none!important}
+  body.wd-print-brs #brsPrint input{border:0;background:none;padding:0;color:#000}
+  /* The printed BRS is the official, approved sheet — drop the on-screen-only Status column and any pending rows. */
+  body.wd-print-brs #brsPrint .col-status,body.wd-print-brs #brsPrint tr.pending{display:none!important}
+}
