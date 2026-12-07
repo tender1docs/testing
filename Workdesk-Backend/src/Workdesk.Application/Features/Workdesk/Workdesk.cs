@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Workdesk.Application.Common.Exceptions;
 using Workdesk.Application.Common.Interfaces;
 using Workdesk.Domain.Entities;
+using Workdesk.Domain.Enums;
 
 namespace Workdesk.Application.Features.Workdesk;
 
@@ -80,7 +81,9 @@ public class UpsertWorkdeskItemHandler : IRequestHandler<UpsertWorkdeskItemComma
 {
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _current;
-    public UpsertWorkdeskItemHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+    private readonly IAuditLogger _audit;
+    public UpsertWorkdeskItemHandler(IAppDbContext db, ICurrentUser current, IAuditLogger audit)
+        => (_db, _current, _audit) = (db, current, audit);
 
     public async Task<WorkdeskDocDto> Handle(UpsertWorkdeskItemCommand r, CancellationToken ct)
     {
@@ -89,18 +92,24 @@ public class UpsertWorkdeskItemHandler : IRequestHandler<UpsertWorkdeskItemComma
         var data = WorkdeskAccess.Require(r.Data);
 
         WorkdeskItem entity;
+        JsonNode? before = null;
+        AuditAction action;
         if (r.Id is { } id)
         {
             entity = await _db.WorkdeskItems.FirstOrDefaultAsync(x => x.Id == id && x.OrganizationId == org, ct)
                 ?? throw new NotFoundException("Schedule entry", id);
+            before = JsonNode.Parse(entity.DataJson);
             entity.DataJson = data.ToJsonString();
+            action = AuditAction.Update;
         }
         else
         {
             entity = new WorkdeskItem { OrganizationId = org, DataJson = data.ToJsonString() };
             _db.WorkdeskItems.Add(entity);
+            action = AuditAction.Create;
         }
         await _db.SaveChangesAsync(ct);
+        await _audit.LogAsync(action, "WorkdeskItem", entity.Id, new { before, after = data }, ct: ct);
         return new WorkdeskDocDto(entity.Id, data);
     }
 }
@@ -111,14 +120,22 @@ public class DeleteWorkdeskItemHandler : IRequestHandler<DeleteWorkdeskItemComma
 {
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _current;
-    public DeleteWorkdeskItemHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+    private readonly IAuditLogger _audit;
+    public DeleteWorkdeskItemHandler(IAppDbContext db, ICurrentUser current, IAuditLogger audit)
+        => (_db, _current, _audit) = (db, current, audit);
 
     public async Task<Unit> Handle(DeleteWorkdeskItemCommand r, CancellationToken ct)
     {
         WorkdeskAccess.RequireWrite(_current);
         var org = WorkdeskAccess.Org(_current);
         var entity = await _db.WorkdeskItems.FirstOrDefaultAsync(x => x.Id == r.Id && x.OrganizationId == org, ct);
-        if (entity is not null) { _db.WorkdeskItems.Remove(entity); await _db.SaveChangesAsync(ct); }
+        if (entity is not null)
+        {
+            var before = JsonNode.Parse(entity.DataJson);
+            _db.WorkdeskItems.Remove(entity);           // interceptor turns this into a soft delete
+            await _db.SaveChangesAsync(ct);
+            await _audit.LogAsync(AuditAction.Delete, "WorkdeskItem", entity.Id, new { before }, ct: ct);
+        }
         return Unit.Value;
     }
 }
@@ -131,7 +148,9 @@ public class UpsertWorkdeskLogHandler : IRequestHandler<UpsertWorkdeskLogCommand
 {
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _current;
-    public UpsertWorkdeskLogHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+    private readonly IAuditLogger _audit;
+    public UpsertWorkdeskLogHandler(IAppDbContext db, ICurrentUser current, IAuditLogger audit)
+        => (_db, _current, _audit) = (db, current, audit);
 
     public async Task<WorkdeskDocDto> Handle(UpsertWorkdeskLogCommand r, CancellationToken ct)
     {
@@ -140,18 +159,24 @@ public class UpsertWorkdeskLogHandler : IRequestHandler<UpsertWorkdeskLogCommand
         var data = WorkdeskAccess.Require(r.Data);
 
         WorkdeskLog entity;
+        JsonNode? before = null;
+        AuditAction action;
         if (r.Id is { } id)
         {
             entity = await _db.WorkdeskLogs.FirstOrDefaultAsync(x => x.Id == id && x.OrganizationId == org, ct)
                 ?? throw new NotFoundException("Register entry", id);
+            before = JsonNode.Parse(entity.DataJson);
             entity.DataJson = data.ToJsonString();
+            action = AuditAction.Update;
         }
         else
         {
             entity = new WorkdeskLog { OrganizationId = org, DataJson = data.ToJsonString() };
             _db.WorkdeskLogs.Add(entity);
+            action = AuditAction.Create;
         }
         await _db.SaveChangesAsync(ct);
+        await _audit.LogAsync(action, "WorkdeskLog", entity.Id, new { before, after = data }, ct: ct);
         return new WorkdeskDocDto(entity.Id, data);
     }
 }
@@ -162,14 +187,22 @@ public class DeleteWorkdeskLogHandler : IRequestHandler<DeleteWorkdeskLogCommand
 {
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _current;
-    public DeleteWorkdeskLogHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+    private readonly IAuditLogger _audit;
+    public DeleteWorkdeskLogHandler(IAppDbContext db, ICurrentUser current, IAuditLogger audit)
+        => (_db, _current, _audit) = (db, current, audit);
 
     public async Task<Unit> Handle(DeleteWorkdeskLogCommand r, CancellationToken ct)
     {
         WorkdeskAccess.RequireWrite(_current);
         var org = WorkdeskAccess.Org(_current);
         var entity = await _db.WorkdeskLogs.FirstOrDefaultAsync(x => x.Id == r.Id && x.OrganizationId == org, ct);
-        if (entity is not null) { _db.WorkdeskLogs.Remove(entity); await _db.SaveChangesAsync(ct); }
+        if (entity is not null)
+        {
+            var before = JsonNode.Parse(entity.DataJson);
+            _db.WorkdeskLogs.Remove(entity);            // interceptor turns this into a soft delete
+            await _db.SaveChangesAsync(ct);
+            await _audit.LogAsync(AuditAction.Delete, "WorkdeskLog", entity.Id, new { before }, ct: ct);
+        }
         return Unit.Value;
     }
 }
@@ -182,7 +215,9 @@ public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCom
 {
     private readonly IAppDbContext _db;
     private readonly ICurrentUser _current;
-    public PutWorkdeskSettingsHandler(IAppDbContext db, ICurrentUser current) => (_db, _current) = (db, current);
+    private readonly IAuditLogger _audit;
+    public PutWorkdeskSettingsHandler(IAppDbContext db, ICurrentUser current, IAuditLogger audit)
+        => (_db, _current, _audit) = (db, current, audit);
 
     public async Task<JsonNode> Handle(PutWorkdeskSettingsCommand r, CancellationToken ct)
     {
@@ -196,12 +231,20 @@ public class PutWorkdeskSettingsHandler : IRequestHandler<PutWorkdeskSettingsCom
         // may add/edit an account. Statement balances (stmt) are operational data the accounts team
         // records against those accounts, so they follow the general Admin-or-Uploader write gate above.
         var previous = row is null ? null : JsonNode.Parse(row.DataJson);
-        if (previous?["banks"]?.ToJsonString() != data["banks"]?.ToJsonString())
+        var banksChanged = previous?["banks"]?.ToJsonString() != data["banks"]?.ToJsonString();
+        if (banksChanged)
             WorkdeskAccess.RequireAdmin(_current);
 
         if (row is null) { row = new WorkdeskSetting { OrganizationId = org }; _db.WorkdeskSettings.Add(row); }
         row.DataJson = data.ToJsonString();
         await _db.SaveChangesAsync(ct);
+
+        // Audit the save. When the bank list changed (OD limits, balances, new/removed accounts) keep the
+        // before/after banks so "who changed this account" is answerable; statement-only saves just record
+        // that they happened (the stmt figures already carry by/notedAt inside the blob).
+        await _audit.LogAsync(AuditAction.Update, "WorkdeskSettings", row.Id,
+            new { banksChanged, banksBefore = banksChanged ? previous?["banks"] : null, banksAfter = banksChanged ? data["banks"] : null },
+            ct: ct);
         return data;
     }
 }

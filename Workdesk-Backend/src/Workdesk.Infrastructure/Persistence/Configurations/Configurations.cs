@@ -62,6 +62,7 @@ public class WorkdeskItemConfig : IEntityTypeConfiguration<WorkdeskItem>
         b.ToTable("workdesk_items");
         b.Property(x => x.DataJson).HasColumnType("jsonb").IsRequired();
         b.HasIndex(x => x.OrganizationId);
+        b.HasQueryFilter(x => !x.IsDeleted);   // soft-deleted entries drop out of every read
     }
 }
 
@@ -72,6 +73,7 @@ public class WorkdeskLogConfig : IEntityTypeConfiguration<WorkdeskLog>
         b.ToTable("workdesk_logs");
         b.Property(x => x.DataJson).HasColumnType("jsonb").IsRequired();
         b.HasIndex(x => x.OrganizationId);
+        b.HasQueryFilter(x => !x.IsDeleted);   // soft-deleted entries drop out of every read
     }
 }
 

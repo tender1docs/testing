@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
+using Workdesk.Application.Features.Audit;
 using Workdesk.Application.Features.Workdesk;
 
 namespace Workdesk.Api.Controllers;
@@ -56,4 +57,10 @@ public class WorkdeskController : ApiControllerBase
     [HttpPut("settings")]
     public async Task<ActionResult<JsonNode>> PutSettings([FromBody] DocBody body, CancellationToken ct)
         => Ok(await Mediator.Send(new PutWorkdeskSettingsCommand(body.Data), ct));
+
+    // ---- Audit trail (Admin-only) ----
+    [HttpGet("audit")]
+    public async Task<ActionResult<IReadOnlyList<AuditLogEntryDto>>> Audit(
+        [FromQuery] int take = 200, [FromQuery] string? entityType = null, CancellationToken ct = default)
+        => Ok(await Mediator.Send(new GetAuditLogQuery(take, entityType), ct));
 }

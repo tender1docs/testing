@@ -5,7 +5,9 @@ using Workdesk.Domain.Common;
 
 namespace Workdesk.Infrastructure.Persistence;
 
-/// <summary>Stamps CreatedAt/UpdatedAt + CreatedBy/UpdatedBy on save.</summary>
+/// <summary>Stamps CreatedAt/UpdatedAt + CreatedBy/UpdatedBy on save, and turns a hard delete of any
+/// auditable entity into a soft delete — nothing money-related is ever physically removed, so it stays
+/// recoverable and keeps its trail. Reads drop soft-deleted rows via the global !IsDeleted filter.</summary>
 public class AuditableEntityInterceptor : SaveChangesInterceptor
 {
     private readonly ICurrentUser _current;
