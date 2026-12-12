@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { ArrowLeft, Bell, ChevronDown, LogOut } from 'lucide-react';
+import { ArrowLeft, Bell, Calendar, ChevronDown, LineChart, LogOut, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Avatar } from '@/components/ui';
 
@@ -14,6 +14,23 @@ type Alert = { msg: string; kind: string; at: number; by?: string };
 const ALERTS_KEY = 'pd.alerts';
 const SEEN_KEY = 'pd.alerts.seen';
 const loadAlerts = (): Alert[] => { try { return JSON.parse(localStorage.getItem(ALERTS_KEY) || '[]'); } catch { return []; } };
+
+/** Sync button in the topbar. Tells the desk island to pull the latest from the server via a
+ *  `workdesk:sync` event (the island owns the actual sync). Spins briefly for feedback. */
+function SyncButton() {
+  const [spin, setSpin] = useState(false);
+  const sync = () => {
+    setSpin(true);
+    window.dispatchEvent(new CustomEvent('workdesk:sync'));
+    setTimeout(() => setSpin(false), 900);
+  };
+  return (
+    <button onClick={sync} title="Sync — pull the latest entries and balances from the server" aria-label="Sync"
+      className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-ink">
+      <RefreshCw className={`h-[18px] w-[18px] ${spin ? 'animate-spin' : ''}`} />
+    </button>
+  );
+}
 
 /** Notifications bell shown left of the user icon. Fed by `workdesk:alert` events the desk dispatches
  *  (save confirmations, errors). Keeps the last 30, with an unread dot until opened. */
@@ -118,6 +135,15 @@ export function AppLayout() {
             <a href={`${MYHE_URL}/dashboard`} title="Back to myHE"
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:bg-brand-50 hover:text-ink">
               <ArrowLeft className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Back to myHE</span>
+            </a>
+            <SyncButton />
+            <a href="#calendar" title="Calendar" aria-label="Calendar"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-ink">
+              <Calendar className="h-[18px] w-[18px]" />
+            </a>
+            <a href="#project" title="Forecast" aria-label="Forecast"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-ink">
+              <LineChart className="h-[18px] w-[18px]" />
             </a>
             <AlertsBell />
             <div className="relative" onMouseLeave={() => setOpen(false)}>

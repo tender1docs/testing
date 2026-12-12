@@ -40,6 +40,34 @@ internal static class WorkdeskAccess
         throw new ForbiddenAccessException("Only an Admin may add or edit bank accounts or their balances.");
     }
 
+    /// <summary>Money entries (logs) are writable by Admin, Uploader and Approver — but an Uploader's
+    /// write lands PENDING (maker) and only an Admin/Approver releases it (checker). Viewer is read-only.</summary>
+    public static void RequireLogWrite(ICurrentUser c)
+    {
+        if (c.Role is "Admin" or "Uploader" or "Approver") return;
+        throw new ForbiddenAccessException("You have view-only access, so entries cannot be saved.");
+    }
+
+    /// <summary>Server-enforced maker-checker: the client never decides its own approval. An Uploader's
+    /// entry is forced to status=pending (and any approval stamp stripped); an Admin/Approver write is
+    /// stamped approved, with who + when. The client excludes pending money from BRS balances.</summary>
+    public static void StampLogStatus(JsonNode data, ICurrentUser c)
+    {
+        var o = data.AsObject();
+        if (c.Role is "Admin" or "Approver")
+        {
+            o["status"] = "approved";
+            o["approvedBy"] = c.Email ?? c.Role;
+            o["approvedAt"] = DateTimeOffset.UtcNow.ToString("o");
+        }
+        else // Uploader — RequireLogWrite has already rejected Viewer and anyone else.
+        {
+            o["status"] = "pending";
+            o.Remove("approvedBy");
+            o.Remove("approvedAt");
+        }
+    }
+
     public static JsonNode Require(JsonNode? data) =>
         data ?? throw new ValidationException(new Dictionary<string, string[]> { ["data"] = new[] { "A document body is required." } });
 }
@@ -158,9 +186,10 @@ public class UpsertWorkdeskLogHandler : IRequestHandler<UpsertWorkdeskLogCommand
 
     public async Task<WorkdeskDocDto> Handle(UpsertWorkdeskLogCommand r, CancellationToken ct)
     {
-        WorkdeskAccess.RequireWrite(_current);
+        WorkdeskAccess.RequireLogWrite(_current);
         var org = WorkdeskAccess.Org(_current);
         var data = WorkdeskAccess.Require(r.Data);
+        WorkdeskAccess.StampLogStatus(data, _current);   // maker → pending; checker → approved (server-decided)
 
         WorkdeskLog entity;
         JsonNode? before = null;
@@ -197,7 +226,7 @@ public class DeleteWorkdeskLogHandler : IRequestHandler<DeleteWorkdeskLogCommand
 
     public async Task<Unit> Handle(DeleteWorkdeskLogCommand r, CancellationToken ct)
     {
-        WorkdeskAccess.RequireWrite(_current);
+        WorkdeskAccess.RequireLogWrite(_current);   // Approver/Admin may reject (delete) a pending entry
         var org = WorkdeskAccess.Org(_current);
         var entity = await _db.WorkdeskLogs.FirstOrDefaultAsync(x => x.Id == r.Id && x.OrganizationId == org, ct);
         if (entity is not null)

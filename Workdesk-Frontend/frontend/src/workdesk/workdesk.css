@@ -12,18 +12,19 @@
   font:16px/1.55 Inter,system-ui,sans-serif; overflow-x:clip;
 }
 .wd *{box-sizing:border-box;min-width:0}
-.wd .band{padding:clamp(18px,2.4vw,32px) max(3vw,16px)}
+.wd .band{padding:clamp(10px,1.4vw,18px) max(3vw,16px)}
 .wd .wrap{max-width:1240px;margin:0 auto}
-.wd h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.wd h1{font-size:clamp(20px,2.4vw,28px);line-height:1.12;margin:0 0 4px;text-wrap:balance;font-weight:800}
 .wd h2{font-size:20px;margin:0 0 12px;font-weight:700}
 .wd h3{font-size:16px;margin:0 0 8px}
 .wd .mute{color:var(--mute)}.wd .small{font-size:13px}
 .wd .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wd .shell{display:flex;align-items:stretch}
-.wd nav.side{position:sticky;top:64px;align-self:flex-start;flex:none;width:220px;height:calc(100vh - 64px);overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:14px 10px;z-index:4}
+.wd .shell{display:flex;align-items:stretch;min-height:calc(100vh - 65px)}
+.wd nav.side{position:sticky;top:65px;align-self:flex-start;flex:none;width:220px;height:calc(100vh - 65px);overflow:hidden auto;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:14px 10px;z-index:4;transition:width .26s cubic-bezier(.22,1,.36,1)}
+.wd .shell.rz-dragging nav.side{transition:none}
 .wd nav.side a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;font-weight:600;border-radius:8px;transition:background .12s,color .12s}
 .wd nav.side a:hover{background:var(--soft);color:var(--ink)}
-.wd nav.side a.on{color:var(--ink);background:var(--soft);font-weight:700}
+.wd nav.side a.on{color:var(--ink);background:var(--line);font-weight:700}
 .wd nav.side .navbtn{flex:none;margin-top:8px;display:flex;align-items:center;gap:7px;padding:10px 12px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:600;cursor:pointer;transition:background .12s,color .12s}
 .wd nav.side .navbtn:hover{background:var(--soft);color:var(--ink)}
 .wd nav.side .navbtn:disabled{opacity:.6;cursor:default}
@@ -31,18 +32,62 @@
 .wd .side-rz::after{content:'';position:absolute;top:64px;bottom:0;left:2px;right:2px;border-radius:2px}
 .wd .side-rz:hover::after{background:var(--line)}
 .wd .main-col{flex:1 1 auto;min-width:0}
+.wd nav.side a{display:flex;align-items:center;gap:11px}
+.wd .navico{flex:none;width:18px;height:18px}
+/* Collapse control: a plain icon button pinned to the very bottom of the sidebar, set off by a divider. */
+.wd .sidecoll{margin-top:auto;display:flex;align-items:center;justify-content:center;width:100%;flex:none;padding:14px;color:var(--mute);background:none;border:0;border-top:1px solid var(--line);border-radius:0;cursor:pointer;transition:color .12s}
+.wd .sidecoll:hover{color:var(--ink)}
+/* Collapsed → icon-only rail: labels hidden, each tab a centred 40px rounded button with its own hover, and the content area drops its width cap so wide tables (BRS) actually gain the room. */
+.wd .shell.sidehidden nav.side{width:62px!important;padding:14px 10px;gap:5px}
+.wd .shell.sidehidden nav.side a{width:40px;height:40px;margin:0 auto;justify-content:center;gap:0;padding:0;border-radius:10px}
+.wd .shell.sidehidden .sidecoll{padding:13px 0}
+.wd .shell.sidehidden .navlbl{display:none}
+.wd .shell.sidehidden .wrap{max-width:none}
+.wd th.chqsort{cursor:pointer;user-select:none;white-space:nowrap}
+.wd th.chqsort:hover{color:var(--ink)}
+.wd .sortar{color:var(--ink);font-weight:700}
 @media(max-width:760px){
+  .wd .sidecoll{display:none!important}
+  .wd nav.side .navico{display:none}
+  .wd .shell.sidehidden nav.side{display:flex;width:100%!important;padding:0 max(3vw,16px)}
+  .wd .shell.sidehidden .navlbl{display:inline}
   .wd .shell{flex-direction:column}
   .wd nav.side{position:sticky;top:64px;width:100%!important;height:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:0 max(3vw,16px)}
   .wd nav.side a{padding:14px 14px 12px;border-radius:0;border-left:0;border-bottom:3px solid transparent}
-  .wd nav.side a.on{background:none;border-color:var(--y)}
+  .wd nav.side a.on{background:var(--line);color:var(--ink);border-color:var(--y)}
   .wd .side-rz{display:none}
 }
 .wd .slab{background:var(--y);color:var(--yi);padding:0 .18em;border-radius:4px}
-.wd .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0}
-.wd .kpi{background:var(--bg);padding:14px 16px}
-.wd .kpi b{display:block;font-size:clamp(18px,2.2vw,24px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wd .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.wd .kpi{background:var(--bg);padding:9px 14px}
+/* Entrance animation now runs in JS via Motion (entrance() in workdesk-app.ts) on view mount only. */
+.wd .kpi b{display:block;font-size:clamp(15px,1.6vw,19px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wd .kpi span{font-size:13px;color:var(--mute)}
+/* BRS: compact KPI strip; title gone and action buttons live in the table header — so the statement sits high (≈10+ rows at a glance). */
+.wd .brsview .kpi{padding:6px 12px}
+.wd .brsview .kpi b{font-size:clamp(14px,1.4vw,16px)}
+.wd .brsview .kpi span{font-size:12px}
+.wd .brsview .brsbar{margin:8px 0}
+/* flatpickr altInput is a text field → keep the BRS from/to dates compact & inline instead of full-width. */
+.wd .brsbar .flatpickr-wrapper{display:inline-flex}
+.wd .brsbar .fpalt{width:150px}
+/* Compact, clean (Apple-ish) flatpickr calendar — the default is oversized and clipped inside dialogs. */
+.wd .flatpickr-calendar{font-size:13px;width:auto;max-width:286px;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 34px #0000001f;margin-top:8px;padding-bottom:4px}
+.wd .flatpickr-calendar::before,.wd .flatpickr-calendar::after{display:none}
+.wd .flatpickr-months{padding-top:6px}
+.wd .flatpickr-months .flatpickr-month{height:34px}
+.wd .flatpickr-current-month{font-size:14px;padding-top:4px}
+.wd .flatpickr-current-month .numInputWrapper,.wd .flatpickr-current-month input.cur-year{font-weight:700}
+.wd .flatpickr-weekday{font-size:11px;color:var(--mute)}
+.wd .flatpickr-days{width:auto}
+.wd .dayContainer{width:auto;min-width:0;max-width:none}
+.wd .flatpickr-day{max-width:36px;height:32px;line-height:31px;border-radius:9px;font-size:13px;margin:1px 0}
+.wd .flatpickr-day:hover{background:var(--soft);border-color:var(--soft)}
+.wd .flatpickr-day.today{border-color:var(--mute)}
+.wd .flatpickr-day.selected,.wd .flatpickr-day.selected:hover,.wd .flatpickr-day.startRange,.wd .flatpickr-day.endRange{background:var(--ink);border-color:var(--ink);color:#fff}
+.wd .flatpickr-day.flatpickr-disabled,.wd .flatpickr-day.prevMonthDay,.wd .flatpickr-day.nextMonthDay{color:var(--line)}
+.wd .flatpickr-months .flatpickr-prev-month,.wd .flatpickr-months .flatpickr-next-month{padding:6px 8px}
+.wd .flatpickr-months .flatpickr-prev-month svg,.wd .flatpickr-months .flatpickr-next-month svg{width:12px}
 .wd .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
 @media(max-width:900px){.wd .grid2{grid-template-columns:minmax(0,1fr)}}
 .wd .fig{position:relative;min-height:280px}.wd .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -56,9 +101,9 @@
 .wd .bar i{display:block;height:12px;border-radius:3px;background:var(--ink)}
 .wd .bar i.in{background:var(--in)}.wd .bar .tr{background:var(--soft);border-radius:3px}
 .wd .bar.compact{grid-template-columns:1fr auto;padding:3px 0;font-size:13px}
-.wd .grid21{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:20px;align-items:start}
+.wd .grid21{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.wd .grid21{grid-template-columns:1fr}}
-.wd .daypanel{max-height:560px;overflow-y:auto;container-type:inline-size}
+.wd .daypanel{min-height:440px;max-height:600px;overflow-y:auto;container-type:inline-size}
 /* The day panel's table reflows to the stacked label:value layout once ITS OWN column gets narrow
    (e.g. squeezed beside the calendar), not just when the whole viewport is mobile-width — a container
    query instead of @media(max-width:600px) below, since that only reacts to viewport width. */
@@ -78,19 +123,32 @@
 .wd .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .wd .pill.bad{background:var(--bad);color:#fff}.wd .pill.ok{color:var(--ok)}.wd .pill.in{color:var(--in)}
 .wd .pill.part{background:var(--y);color:var(--yi)}.wd .pill.rev{outline:1px dashed var(--mute)}
-.wd button,.wd .btn{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.wd button,.wd .btn{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s,color .14s,transform .08s}
+.wd button:hover:not(:disabled):not(.pri):not(.on):not(.eye):not(.linklike):not(.acctbtn):not(.sidecoll){background:var(--soft);border-color:var(--mute)}
+.wd button:active:not(:disabled){transform:translateY(1px)}
+.wd button:disabled{opacity:.45;cursor:not-allowed}
 .wd button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wd button.pri:hover:not(:disabled){background:#2a333c;border-color:#2a333c}
 .wd button.sm{min-height:32px;padding:4px 10px;font-size:13px}
 .wd button:focus-visible,.wd input:focus-visible,.wd select:focus-visible,.wd textarea:focus-visible,.wd a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.wd input,.wd select,.wd textarea{font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:40px;width:100%}
+.wd input,.wd select,.wd textarea{font:inherit;font-size:16px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px;width:100%;transition:border-color .14s,box-shadow .14s}
+.wd input:hover,.wd select:hover,.wd textarea:hover{border-color:var(--mute)}
+.wd input:focus,.wd select:focus,.wd textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 11%,transparent)}
+.wd #fq{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6672' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center;padding-left:40px}
 .wd select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235b6672' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.wd #recMode{background-color:var(--soft)}
 .wd label{display:block;font-size:13px;font-weight:600;color:var(--mute)}
 .wd label>input,.wd label>select,.wd label>textarea{margin-top:4px;color:var(--ink)}
 .wd .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .wd .form .full{grid-column:1/-1}
-.wd table{width:100%;border-collapse:collapse;font-size:14px}
-.wd th{text-align:left;font-size:12px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink);padding:6px 8px}
-.wd td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+/* Read-only "view" form: same boxed fields as an edit dialog, but clearly non-editable. */
+.wd .roform input,.wd .roform textarea{background:var(--soft);color:var(--ink);cursor:default;resize:none}
+.wd table{width:100%;border-collapse:collapse;font-size:13px}
+.wd th{text-align:left;font-size:11.5px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--ink);padding:5px 8px}
+.wd td{border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}
+/* Vertical gridlines for clear columns on every data table (first column keeps no outer-left line). */
+.wd td,.wd th{border-left:1px solid var(--line)}
+.wd td:first-child,.wd th:first-child{border-left:0}
 /* All Bank Balances is a wide 12-column sheet — denser, and it fits the screen: headers wrap to keep
    columns narrow, only the figures stay on one line. One table; the Type column merges into a single
    OD/CA cell per group (no banner rows, no per-type subtotals). */
@@ -106,25 +164,55 @@
 .wd .brsbal .grpcell{vertical-align:middle;text-align:center;font-weight:700;background:var(--soft);white-space:nowrap}
 .wd tr.done td{color:var(--mute)}
 .wd tfoot td{font-weight:800;border-top:2px solid var(--ink)}
-.wd .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line);border-top:1px solid var(--line)}
-.wd .cal .h{font-size:12px;font-weight:700;color:var(--mute);padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.wd .cal .c{min-height:72px;padding:6px 8px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;background:var(--bg);text-align:left;font-size:12px;border-radius:0;display:flex;flex-direction:column;gap:2px;align-items:stretch}
-.wd .cal .c.x{background:var(--soft);color:var(--mute)}
+/* Calendar — rounded, gapped day tiles (payable red / receivable blue, today pill, selected ring). */
+.wd .calcard{--pay:#e5484d;--rcv:#3b82f6;--selb:#7aa0e6}
+.wd .calhdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.wd .calhdr h2{margin:0}
+.wd .callegend{display:flex;gap:16px;margin-top:7px;font-size:12px;color:var(--mute)}
+.wd .callegend .lg{display:inline-flex;align-items:center;gap:6px}
+.wd .callegend .lg::before{content:"";width:9px;height:9px;border-radius:50%}
+.wd .callegend .pay::before{background:var(--pay)}
+.wd .callegend .rcv::before{background:var(--rcv)}
+.wd .calnav{display:flex;align-items:center;gap:6px}
+.wd .calnav .calmonth{font-weight:700;min-width:140px;text-align:center}
+.wd .calnav .calarrow{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;color:var(--ink);font-size:17px;line-height:1;transition:background .12s}
+.wd .calnav .calarrow:hover{background:var(--soft)}
+.wd .calnav .caltoday{margin-left:4px;padding:6px 15px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:700;font-size:13px;color:var(--ink);transition:background .12s}
+.wd .calnav .caltoday:hover{background:var(--soft)}
+.wd .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd .cal .h{font-size:12px;font-weight:600;color:var(--mute);padding:2px 4px 6px}
+.wd .cal .c{min-height:92px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg);text-align:left;font-size:12px;display:flex;flex-direction:column;gap:4px;align-items:stretch;color:var(--ink);transition:background .12s,border-color .12s,box-shadow .12s}
+.wd .cal .c>*:nth-child(2){margin-top:auto}
+.wd .cal .c:not(.x):hover{background:var(--soft)}
+.wd .cal .c.x{background:color-mix(in srgb,var(--soft) 55%,var(--bg));cursor:default}
+.wd .cal .c.x .dn{color:color-mix(in srgb,var(--mute) 60%,var(--bg));font-weight:600}
 .wd .cal .c.hol{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--bg) 6px 12px)}
-.wd .cal .c.today .dn{background:var(--y);color:var(--yi);border-radius:4px;padding:0 5px}
-.wd .cal .c.sel{outline:3px solid var(--ink);outline-offset:-3px}
-.wd .cal .dn{font-weight:800;font-size:14px;align-self:flex-start}
-.wd .cal .o{font-weight:700;font-variant-numeric:tabular-nums}
-.wd .cal .i{color:var(--in);font-weight:700}.wd .cal .p{color:var(--mute)}.wd .cal .od{color:var(--bad);font-weight:700}
+.wd .cal .dn{font-weight:700;font-size:14px;align-self:flex-start;line-height:1.5;color:var(--ink)}
+.wd .cal .c.due-out .dn{color:var(--pay)}
+.wd .cal .c.today .dn{background:var(--y);color:var(--yi);border-radius:7px;padding:1px 8px}
+.wd .cal .c.sel{border-color:var(--selb);box-shadow:0 0 0 1px var(--selb)}
+.wd .cal .o{align-self:flex-start;background:color-mix(in srgb,var(--pay) 13%,var(--bg));color:var(--pay);font-weight:600;border-radius:7px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:11px;line-height:1.7}
+.wd .cal .o.od{background:var(--pay);color:#fff}
+.wd .cal .i{align-self:flex-start;background:color-mix(in srgb,var(--rcv) 13%,var(--bg));color:var(--rcv);font-weight:600;border-radius:7px;padding:2px 8px;font-size:11px;line-height:1.7}
+.wd .cal .p{color:var(--mute);font-size:11px}
 .wd .cal .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
-@media(max-width:700px){.wd .cal .c{min-height:64px;padding:4px}.wd .cal .nm,.wd .cal .p{display:none}.wd .cal .o,.wd .cal .i{font-size:11px}}
-.wd .chips{display:flex;gap:6px;flex-wrap:wrap}.wd .chips button.on{background:var(--ink);color:var(--bg)}
-.wd dialog{border:0;border-radius:0;margin:0 0 0 auto;padding:0;height:100vh;max-height:100vh;overflow:auto;width:min(820px,96vw);background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px #0006;transform:translateX(100%);transition:transform .22s ease}
-.wd dialog.show{transform:translateX(0)}
-/* .mid = centred modal (used by Add entry), as opposed to the default right-side drawer. */
-.wd dialog.mid{margin:auto;height:auto;max-height:92vh;width:min(680px,94vw);border-radius:16px;box-shadow:0 24px 70px #0007;transform:translateY(14px) scale(.98)}
-.wd dialog.mid.show{transform:none}
-.wd dialog.mid.wide{width:min(980px,96vw)}
+/* Personal-task chip: a compact pill that reads as its own clickable element, not a flat part of the day tile. */
+.wd .cal .tk{align-self:flex-start;display:inline-flex;align-items:center;gap:3px;padding:1px 9px;border-radius:999px;background:var(--ink);border:1px solid var(--ink);color:var(--bg);font-weight:700;font-size:11px;line-height:1.7;transition:transform .12s,box-shadow .12s}
+.wd .cal .tk.done{background:transparent;color:var(--mute);border-color:var(--line);font-weight:600}
+.wd .cal .c:hover .tk{transform:translateY(-1px);box-shadow:0 2px 6px #0003}
+.wd .cal .c:hover .tk.done{box-shadow:none;transform:none}
+.wd .daypanel-hd{margin-bottom:6px}
+.wd .daypanel-hd h2{margin:0}
+.wd .daypanel-hd p{margin:2px 0 0}
+.wd .dayempty{display:flex;align-items:center;justify-content:center;text-align:center;min-height:200px}
+@media(max-width:700px){.wd .cal{gap:4px}.wd .cal .c{min-height:70px;padding:5px 6px}.wd .cal .p{display:none}.wd .cal .o,.wd .cal .i{font-size:10px;padding:1px 6px}}
+.wd .chips{display:flex;gap:6px;flex-wrap:wrap}
+.wd .chips>button{border-radius:999px}
+.wd .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Every popup is the same centred modal — no side drawer. .wide just widens it. */
+.wd dialog{border:0;margin:auto;padding:0;height:auto;max-height:92vh;overflow:auto;width:min(720px,94vw);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px #0007;transform:translateY(14px) scale(.98);transition:transform .22s ease}
+.wd dialog.show{transform:none}
+.wd dialog.wide{width:min(980px,96vw)}
 .wd .acctbtn{background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;text-align:left;display:inline-flex;align-items:center;gap:6px}
 .wd .acctbtn:hover b{text-decoration:underline}
 .wd .acctbtn .eye,.wd .acctbtn svg{opacity:.5}
@@ -151,7 +239,8 @@
 .wd .wdtoast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){.wd .wdtoast{transition:opacity .15s linear;transform:translateX(-50%)}.wd .wdtoast.show{transform:translateX(-50%)}}
 /* Pending-approval count on the Admin tab. */
-.wd .navbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.wd .navbadge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:800;line-height:1;vertical-align:middle}
+.wd .chips button.on .navbadge{background:#fff;color:var(--bad)}
 /* Not-yet-approved rows on the Day statement — visible but muted, out of the totals. */
 .wd tr.pending{opacity:.6}
 .wd tr.pending td{font-style:italic}
@@ -161,8 +250,40 @@
 .wd .note{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:14px}
 .wd .note.warn{background:var(--y);color:var(--yi)}
 .wd .ins li{display:block}.wd .ins b{font-variant-numeric:tabular-nums}
+/* Left dashboard column stretches to the taller right column; the Insights box fills the slack and scrolls so both columns end on the same line. */
+.wd .dashleft{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.wd .insbox{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.wd .insbox .ins{flex:1;min-height:0;overflow-y:auto;padding-right:6px;margin-top:4px}
 .wd .hide{display:none!important}
+/* Entry dialog (recDlg): in/out toggle, Today/Other segment, required markers, field hints, warnings. */
+.wd .iodir{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wd .iobtn{display:flex;flex-direction:row;align-items:center;gap:12px;padding:13px 16px;min-height:auto;border:1px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s}
+.wd .iobtn:hover:not(.on){background:var(--soft);border-color:var(--mute)}
+.wd .iobtn .ioico{flex:none;color:var(--ink)}
+.wd .iobtn .iolab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;color:var(--ink)}
+.wd .iobtn b{font-size:15px;font-weight:700}
+.wd .iobtn span{font-size:12px;color:var(--mute);font-weight:500}
+.wd .iobtn.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--soft)}
+.wd .minilbl{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.wd .seg{display:inline-flex;gap:3px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:3px;width:max-content;max-width:100%;flex-wrap:wrap;margin-bottom:6px}
+.wd .seg .segb{min-height:30px;padding:4px 14px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-size:13px;font-weight:600;transition:background .14s,color .14s}
+.wd .seg .segb:hover:not(.on){background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.wd .seg .segb.on{background:var(--ink);color:var(--bg)}
+.wd .req{color:var(--bad);margin-left:3px;font-weight:700}
+.wd .fieldhint{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.wd .fieldhint.bad{color:var(--bad)}.wd .fieldhint.ok{color:var(--in)}.wd .fieldhint.warn{color:#9a6a00}
+/* Live field validation: red outline + message the moment a touched field is invalid. */
+.wd .inpbad,.wd .inpbad:focus{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 13%,transparent)}
+.wd .autohint{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
+.wd .recwarn{margin:12px 0 0;padding:9px 12px;border-radius:9px;background:#fff6e5;border:1px solid #e0a94e;color:#8a5a00;font-size:13px;font-weight:700}
+.wd button.linklike{border:0;background:none;padding:0;min-height:auto;color:var(--ink);font:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.wd button.linklike:hover{text-decoration-color:var(--ink)}
 .wd pre,.wd .scroll{overflow-x:auto}
+/* Keep the horizontal scrollbar visible on wide tables so cut-off columns are discoverable (macOS hides overlay scrollbars until you scroll). */
+.wd .scroll{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.wd .scroll::-webkit-scrollbar{height:10px}
+.wd .scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+.wd .scroll::-webkit-scrollbar-thumb:hover{background:var(--mute)}
 @media(max-width:600px){
   .wd table{font-size:13px}
   .wd .stack thead{display:none}

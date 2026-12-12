@@ -68,7 +68,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!authed || !role || newRole) return;
     let stop = false;
+    let last = 0;
     const check = async () => {
+      last = Date.now();
       try {
         const u = await api.get<SessionUser>("/auth/me");
         if (stop) return;
@@ -77,7 +79,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch { /* transient — ignore */ }
     };
     const id = window.setInterval(check, 30000);
-    const onFocus = () => { if (document.visibilityState === "visible") check(); };
+    // focus + visibilitychange both fire on a single tab switch — throttle to one call per 30s
+    const onFocus = () => { if (document.visibilityState === "visible" && Date.now() - last > 30000) check(); };
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
     return () => {
