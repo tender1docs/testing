@@ -58,6 +58,8 @@ Then, on the **myHE** side, add a route to its `deploy/Caddyfile` and recreate o
 ```
 paydesk.myhe.in {
     encode gzip zstd
+    import secure
+    import devices_only          # device-locked (mTLS): a client/device cert is mandatory
     @api path /api/* /swagger /swagger/* /health
     handle @api {
         reverse_proxy paydesk-api:8080
@@ -74,8 +76,23 @@ cd /root/myhe/deploy && docker compose up -d --force-recreate caddy
 
 Needs DNS `paydesk.myhe.in → 97.74.80.220` (for the TLS cert) and the `paydesk` app created in myHE
 Admin (above). Grant users in **myHE → Admin → Grants**; writes are allowed for Admin/Uploader,
-Viewer/Approver are read-only. Verify: `curl -sI https://paydesk.myhe.in` (200) and
-`https://paydesk.myhe.in/health` (200).
+Viewer/Approver are read-only.
+
+**Verify.** paydesk is **device-locked** (`import devices_only` = a client/device TLS cert is
+mandatory), so a plain `curl https://paydesk.myhe.in` aborts the TLS handshake with
+`certificate required` and `%{http_code}` is `000` — that is the lock working, **not** a broken
+deploy. Do not use `curl -sI … 200` to check it. Instead:
+
+```bash
+# 1. containers healthy
+cd /root/paydesk/deploy && docker compose -f docker-compose.server.yml ps   # api, postgres, frontend all (healthy)
+# 2. API + SPA behind the lock, from the box (the docker network bypasses the device cert)
+docker exec caddy wget -q -O - -T 8 http://paydesk-api:8080/health                       # -> Healthy
+docker exec caddy wget -q -O - -T 8 http://paydesk-frontend:80/ | grep -o '<title>[^<]*' # -> Payment Desk · myHE
+```
+
+End-to-end: open `https://paydesk.myhe.in` in a browser on a machine that has the **device
+certificate** installed — the browser presents it automatically and the app loads.
 
 ## Local development
 
