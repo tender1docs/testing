@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { ArrowLeft, Bell, Calendar, ChevronDown, LineChart, LogOut, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Bell, ChevronDown, LineChart, LogOut, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Avatar } from '@/components/ui';
 
@@ -137,10 +137,6 @@ export function AppLayout() {
               <ArrowLeft className="h-4 w-4 shrink-0" /><span className="hidden sm:inline">Back to myHE</span>
             </a>
             <SyncButton />
-            <a href="#calendar" title="Calendar" aria-label="Calendar"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-ink">
-              <Calendar className="h-[18px] w-[18px]" />
-            </a>
             <a href="#project" title="Forecast" aria-label="Forecast"
               className="flex h-9 w-9 items-center justify-center rounded-full text-ink-muted hover:bg-brand-50 hover:text-ink">
               <LineChart className="h-[18px] w-[18px]" />

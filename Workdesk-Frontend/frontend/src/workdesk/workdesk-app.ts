@@ -16,14 +16,14 @@ import { animate, stagger } from 'motion';
 // iPhone-style calendar on every date field. altInput shows d/m/Y; the real input keeps ISO so all
 // money logic is untouched. Re-run after each render/dialog; one shared list since main & dialog never coexist.
 let _fps=[];
-function pick(root,stat){_fps.forEach(p=>{try{p.destroy()}catch(e){}});_fps=[];if(!root)return;const ins=flatpickr(root.querySelectorAll('input[type=date]:not([readonly])'),{altInput:true,altInputClass:'fpalt',altFormat:'d M Y',dateFormat:'Y-m-d',static:!!stat,onChange:(d,s,i)=>i.input.dispatchEvent(new Event('change',{bubbles:true}))});_fps=Array.isArray(ins)?ins:ins?[ins]:[];}
+function pick(root,stat){_fps.forEach(p=>{try{p.destroy()}catch(e){}});_fps=[];if(!root)return;const ins=flatpickr(root.querySelectorAll('input[type=date]:not([readonly])'),{altInput:true,allowInput:true,altInputClass:'fpalt',altFormat:'d M Y',dateFormat:'Y-m-d',static:!!stat,onChange:(d,s,i)=>i.input.dispatchEvent(new Event('change',{bubbles:true}))});_fps=Array.isArray(ins)?ins:ins?[ins]:[];}
 export function mountWorkdesk(host: HTMLElement, store: any, role?: string | null, who?: string | null): () => void {
   const isAdminRole = role === 'admin';
   host.innerHTML = `
   <div class="wd">
     <div class="shell">
       <nav class="side" id="tabs">
-        <a href="#dashboard" title="Dashboard"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/></svg><span class="navlbl">Dashboard</span></a><a href="#brs" title="BRS"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9.5M19 21V9.5M9.5 21v-5h5v5M4 9.5l8-5.5 8 5.5"/></svg><span class="navlbl">BRS</span></a><a href="#schedule" title="Master"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="navlbl">Master</span></a><a href="#cheques" title="Cheque register"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5v19l2.3-1.4 2.3 1.4 2.3-1.4 2.3 1.4 2.3-1.4 2.2 1.4v-19l-2.2 1.4-2.3-1.4-2.3 1.4L12.9 2.5 10.6 3.9 8.3 2.5 6 3.9Z"/><path d="M8 9h8M8 13h8"/></svg><span class="navlbl">Cheque register</span></a><a href="#setup" title="Holidays &amp; settings"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18"/></svg><span class="navlbl">Holidays &amp; settings</span></a>${isAdminRole ? '<a href="#admin" id="navAdmin" title="Admin"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span class="navlbl">Admin</span></a>' : ''}
+        <a href="#dashboard" title="Dashboard"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/></svg><span class="navlbl">Dashboard</span></a><a href="#calendar" title="Calendar"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01"/></svg><span class="navlbl">Calendar</span></a><a href="#brs" title="BRS"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9.5M19 21V9.5M9.5 21v-5h5v5M4 9.5l8-5.5 8 5.5"/></svg><span class="navlbl">BRS</span></a><a href="#schedule" title="Master"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="navlbl">Master</span></a><a href="#cheques" title="Cheque register"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5v19l2.3-1.4 2.3 1.4 2.3-1.4 2.3 1.4 2.3-1.4 2.2 1.4v-19l-2.2 1.4-2.3-1.4-2.3 1.4L12.9 2.5 10.6 3.9 8.3 2.5 6 3.9Z"/><path d="M8 9h8M8 13h8"/></svg><span class="navlbl">Cheque register</span></a><a href="#setup" title="Holidays &amp; settings"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18"/></svg><span class="navlbl">Holidays &amp; settings</span></a>${isAdminRole ? '<a href="#admin" id="navAdmin" title="Admin"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span class="navlbl">Admin</span></a>' : ''}
         <button type="button" class="sidecoll" id="sideCollapse" aria-label="Toggle menu"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.2"/><path d="M9 3v18"/></svg></button>
       </nav>
       <div class="side-rz" id="sideRz"></div>
@@ -43,33 +43,26 @@ export function mountWorkdesk(host: HTMLElement, store: any, role?: string | nul
   const side = wd.querySelector('#tabs') as HTMLElement;
   const rz = wd.querySelector('#sideRz') as HTMLElement;
   const shell = wd.querySelector('.shell') as HTMLElement;
-  const SIDE_MIN = 140, SIDE_MAX = 360;
+  // One continuous control: SIDE_MIN is the icon rail, SIDE_MAX the widest. The drag handle sets the
+  // width 1:1 across the whole range with no threshold/snap; labels fade by width (CSS container query),
+  // so there are no icon→text→pull steps — just one slide. The button is a shortcut to rail/last-width.
+  const SIDE_MIN = 64, SIDE_MAX = 360;
   const clampSide = (w: number) => Math.min(SIDE_MAX, Math.max(SIDE_MIN, w));
-  side.style.width = clampSide(+localStorage.getItem('wd.sideW')! || 180) + 'px';
-  const setCollapsed = (on: boolean) => { shell.classList.toggle('sidehidden', on); localStorage.setItem('wd.sideHide', on ? '1' : '0'); };
-  if (localStorage.getItem('wd.sideHide') === '1') shell.classList.add('sidehidden');
-  (wd.querySelector('#sideCollapse') as HTMLElement).addEventListener('click', () => setCollapsed(!shell.classList.contains('sidehidden')), sig);
+  const setSideW = (w: number, save?: boolean) => { const c = clampSide(w); side.style.width = c + 'px'; if (save) localStorage.setItem('wd.sideW', String(Math.round(c))); };
+  setSideW(+localStorage.getItem('wd.sideW')! || 200);
+  (wd.querySelector('#sideCollapse') as HTMLElement).addEventListener('click', () => {
+    const cur = parseInt(side.style.width) || 200;
+    if (cur > 110) { localStorage.setItem('wd.sideWexp', String(cur)); setSideW(SIDE_MIN, true); }
+    else setSideW(+localStorage.getItem('wd.sideWexp')! || 200, true);
+  }, sig);
   let sideDrag = false;
-  // While actively dragging, .rz-dragging suspends the width transition so the sidebar tracks the
-  // pointer 1:1; crossing a threshold (collapse / re-open) ENDS the drag and lets the transition
-  // animate the snap, so the icon-rail conversion eases both ways instead of jumping.
   const endDrag = () => { sideDrag = false; shell.classList.remove('rz-dragging'); document.body.style.cursor = ''; };
   rz.addEventListener('mousedown', (e) => { sideDrag = true; e.preventDefault(); shell.classList.add('rz-dragging'); document.body.style.cursor = 'col-resize'; }, sig);
   window.addEventListener('mousemove', (e: MouseEvent) => {
     if (!sideDrag) return;
-    const w = e.clientX - wd.getBoundingClientRect().left;
-    if (shell.classList.contains('sidehidden')) {                                                    // collapsed: drag right smoothly re-opens
-      if (w > 90) { shell.classList.remove('rz-dragging'); setCollapsed(false); side.style.width = clampSide(w) + 'px'; localStorage.setItem('wd.sideW', String(clampSide(w))); endDrag(); }
-      return;
-    }
-    if (w < 90) { shell.classList.remove('rz-dragging'); setCollapsed(true); endDrag(); return; }     // smooth collapse into the icon rail
-    side.style.width = clampSide(w) + 'px';                                                           // 1:1 resize within range
+    setSideW(e.clientX - wd.getBoundingClientRect().left);                                            // continuous 1:1, clamped to the rail..max range
   }, sig);
-  window.addEventListener('mouseup', () => {
-    if (!sideDrag) return;
-    localStorage.setItem('wd.sideW', String(parseInt(side.style.width)));
-    endDrag();
-  }, sig);
+  window.addEventListener('mouseup', () => { if (!sideDrag) return; setSideW(parseInt(side.style.width), true); endDrag(); }, sig);
 
   // Mobile stacked-table labels (from the source of truth), scoped to this container.
   const mo = new MutationObserver(() => {
@@ -80,7 +73,7 @@ export function mountWorkdesk(host: HTMLElement, store: any, role?: string | nul
   });
   mo.observe(wd, { childList: true, subtree: true });
 
-const S={items:{},logs:{},set:{holidays:[],sat24:true,buffer:10,lead:7,banks:[],odAlert:85},live:false,view:'dashboard',ym:null,sel:null,f:{q:'',cat:'',firm:'',ptype:'',st:'',detail:''},brs:{sheet:'odca',bankId:'all',period:'custom'},cheq:{bank:'all',sort:'date',dir:'desc'},proj:{days:30},isAdmin:role==='admin',canEdit:role==='admin'||role==='uploader',canApprove:role==='admin'||role==='approver',me:who||'',admTab:'accounts'};
+const S={items:{},logs:{},set:{holidays:[],sat24:true,buffer:10,lead:7,banks:[],odAlert:85},live:false,view:'dashboard',ym:null,sel:null,f:{q:'',cat:'',firm:'',ptype:'',st:'',detail:''},brs:{sheet:'all',bankId:'all',type:'all',period:'custom'},cheq:{bank:'all',sort:'date',dir:'desc'},proj:{days:30},isAdmin:role==='admin',canEdit:role==='admin'||role==='uploader',canApprove:role==='admin'||role==='approver',me:who||'',admTab:'accounts'};
 const T=new Date();T.setHours(0,0,0,0);S.ym=[T.getFullYear(),T.getMonth()];S.sel=T.getDate();
 const $=s=>wd.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,7 +158,7 @@ const stPill=o=>{const t={done:o.it.dir==='in'?'Received':'Paid',pending:'Pendin
 const stmtKey=(bankId,asOf)=>bankId+'@'+asOf;
 // Short date+time for "who sent it, when" traceability. ms epoch or ISO string in.
 const fmtTs=v=>{const d=v?new Date(v):null;return d&&!isNaN(d)?d.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—'};
-function typeCode(accType){const m=/\(([^)]+)\)/.exec(accType||'');if(m)return m[1];return{Savings:'SB',Current:'CA',Loan:'LN','Term Deposit':'TD'}[accType]??(accType||'')}
+function typeCode(accType){const m=/\(([^)]+)\)/.exec(accType||'');if(m)return m[1];return{Savings:'SB',Current:'CA',Loan:'LN','Term Deposit':'TD',Escrow:'ES'}[accType]??(accType||'')}
 function bankCode(bank){
   const skip=new Set(['of','and','the','limited','ltd','ltd.']),words=(bank||'').split(/\s+/).filter(Boolean);
   const acr=words.find(w=>w.length>=2&&w===w.toUpperCase()&&/^[A-Z]+$/.test(w));
@@ -196,14 +189,14 @@ const bankOf=e=>bankById(e&&e.bankId)||bankFor(e&&e.bank);
 function bankDetail(name){
   const b=bankFor(name);
   if(!b)return name?'<span style="color:var(--mute)">Not a registered BRS account — this entry won\'t show on BRS.</span>':'';
-  const bits=[esc(b.firm),esc(b.accType),(b.accNumber?'A/C ••'+esc((b.accNumber||'').slice(-4)):''),(b.odLimit?'OD/CC '+inr(b.odLimit):''),'Bal '+inr(b.balance)+(b.balanceAsOf?' as of '+esc(b.balanceAsOf):'')].filter(Boolean);
+  const bits=[esc(b.firm),esc(b.accType),(b.accNumber?'A/C '+esc(maskAcc(b.accNumber)):''),(b.odLimit?'OD/CC '+inr(b.odLimit):''),'Bal '+inr(b.balance)+(b.balanceAsOf?' as of '+esc(b.balanceAsOf):'')].filter(Boolean);
   return bits.join(' · ');
 }
 /* Registered-bank <select> for an entry dialog. Keeps an unregistered current value selectable so
  * editing an older entry never loses its account. */
 function bankSelect(id,sel,{required=false,empty='— Account —'}={}){
   const bs=brsBanks(),cur=sel||'',match=bs.find(b=>b.id===cur)||bs.find(b=>b.bank===cur);
-  return`<select name="bank" id="${id}"${required?' required':''}><option value=""${match?'':' selected'}>${esc(empty)}</option>${bs.map(b=>`<option value="${esc(b.id)}"${match&&b.id===match.id?' selected':''}>${esc(b.bank)} · ${esc((b.accNumber||'').slice(-4))}${b.firm?' · '+esc(b.firm):''}</option>`).join('')}${cur&&!match?`<option value="${esc(cur)}" selected>${esc(cur)} (unregistered)</option>`:''}</select>`;
+  return`<select name="bank" id="${id}"${required?' required':''}><option value=""${match?'':' selected'}>${esc(empty)}</option>${bs.map(b=>`<option value="${esc(b.id)}"${match&&b.id===match.id?' selected':''}>${esc(b.bank)} · ${esc(maskAcc(b.accNumber))}${b.firm?' · '+esc(b.firm):''}</option>`).join('')}${cur&&!match?`<option value="${esc(cur)}" selected>${esc(cur)} (unregistered)</option>`:''}</select>`;
 }
 /** Trigger a client-side file download (used by the monthly backup pack). */
 function saveFile(content,name,type){const b=new Blob([content],{type:type||'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
@@ -230,7 +223,9 @@ function monthPack(y,m){
  * Legacy entries have no `status`, so they count as approved and existing data keeps reconciling. */
 function brsEntries(includePending){return Object.entries(S.logs).filter(([,l])=>l.kind!=='skip'&&bankOf(l)&&(includePending||l.status!=='pending')).map(([id,l])=>({id,...l}))}
 function pendingLogs(){return Object.entries(S.logs).filter(([,l])=>l.status==='pending').map(([id,l])=>({id,...l})).sort((a,b)=>(b.ts||0)-(a.ts||0))}
-function brsFacts(b){if(!b)return{accountNo:'',accountTail:'',type:'',firm:'',bank:''};const no=b.accNumber||'';return{accountNo:no,accountTail:no.slice(-4),type:typeCode(b.accType),firm:b.firm||'',bank:bankCode(b.bank)}}
+// Account numbers run ~16 digits; show only the last 4, the rest masked with bullets (••••••••1234).
+const maskAcc=no=>{no=String(no==null?'':no);return no?'••••'+no.slice(-4):''};
+function brsFacts(b){if(!b)return{accountNo:'',accountTail:'',accountMask:'',type:'',firm:'',bank:''};const no=b.accNumber||'';return{accountNo:no,accountTail:no.slice(-4),accountMask:maskAcc(no),type:typeCode(b.accType),firm:b.firm||'',bank:bankCode(b.bank)}}
 /** What an account held at the close of `asOf`, counted forward from the one balance-as-of
  *  anchor an Admin enters on the account — no separate opening figure to enter or drift from.
  *  Before the anchor date there is nothing to compute from, so it reads as untracked (null). */
@@ -296,7 +291,7 @@ function viewLog(id){
 function fyLabel(y,m){const sy=m>=3?y:y-1;return`FY${String(sy).slice(2)}-${String(sy+1).slice(2)}`}
 function monthDropdown(){
   const[cy,cm]=S.ym,opts=[];
-  for(let o=-12;o<=12;o++){let y=cy,m=cm+o;while(m<0){m+=12;y--}while(m>11){m-=12;y++}opts.push([y,m])}
+  for(let o=-24;o<=24;o++){let y=cy,m=cm+o;while(m<0){m+=12;y--}while(m>11){m-=12;y++}opts.push([y,m])}
   let html='',fy='';
   opts.forEach(([y,m])=>{
     const f=fyLabel(y,m);
@@ -308,7 +303,7 @@ function monthDropdown(){
 }
 function calHeader(y,m){
   return`<div class="calhdr"><div class="calhdr-t"><h2>Payment calendar</h2><div class="callegend"><span class="lg pay">Payable</span><span class="lg rcv">Receivable</span></div></div>
-  <div class="calnav"><button class="calarrow" type="button" data-a="mprev" aria-label="Previous month">‹</button><span class="calmonth">${MN[m]} ${y}</span><button class="calarrow" type="button" data-a="mnext" aria-label="Next month">›</button><button class="caltoday" type="button" data-a="mtoday">Today</button></div></div>`;
+  <div class="calnav"><button class="calarrow" type="button" data-a="mprev" aria-label="Previous month">‹</button>${monthDropdown()}<button class="calarrow" type="button" data-a="mnext" aria-label="Next month">›</button></div></div>`;
 }
 function calGrid(y,m){
   const D=dim(y,m),O=occ(y,m),first=(new Date(y,m,1).getDay()+6)%7;
@@ -334,7 +329,7 @@ function calPanel(y,m,byDue,byPrep){
   const taskBlock=`<h3 style="margin-top:18px">My tasks</h3>${tk.length?`<ul class="list">${tk.map(t=>`<li><span class="t"${t.done?' style="text-decoration:line-through;opacity:.55"':''}>${esc(t.title)}${t.note?`<br><small class="mute">${esc(t.note)}</small>`:''}</span><span>${S.canEdit?`<button class="sm" data-a="taskdone" data-k="${t.id}">${t.done?'Undo':'Done'}</button> <button class="sm" data-a="task" data-k="${t.id}">Edit</button>`:''}</span></li>`).join('')}</ul>`:'<p class="mute small">No tasks for this day.</p>'}${S.canEdit?`<p><button class="sm" data-a="tasknew" data-d="${ymd(dt)}">+ Add task</button></p>`:''}`;
   if(!due.length&&!pr.length&&!lg.length&&!tk.length)return hdr+'<div class="dayempty"><p class="mute">Nothing due on this day.</p></div>'+taskBlock;
   return hdr+`<h3>Due</h3>${tbl(due)}<h3 style="margin-top:18px">Prepare today (cheques / transfers)</h3>${pr.length?tbl(pr):'<p class="mute small">Nothing to prepare.</p>'}
-  <h3 style="margin-top:18px">Recorded on this day</h3>${lg.length?logTable(lg):'<p class="mute small">No entries.</p>'}<p><button class="sm" data-a="rec" data-d="${ymd(dt)}">+ Add entry for this day</button></p>${taskBlock}`;
+  <h3 style="margin-top:18px">Recorded on this day</h3>${logList(lg)}<p><button class="sm" data-a="rec" data-d="${ymd(dt)}">+ Add entry for this day</button></p>${taskBlock}`;
 }
 
 /* ---------- views ---------- */
@@ -355,15 +350,19 @@ V.dashboard=()=>{
   const byCat={};out.forEach(o=>{byCat[o.it.cat]=(byCat[o.it.cat]||0)+o.exp});const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
   const{html:calHtml,byDue,byPrep}=calGrid(y,m);
   return`<div class="wrap view">
-  <div class="row" style="justify-content:space-between"><div class="row">${cur?'':'<button class="sm" data-a="mnow">This month</button>'}</div><button class="pri" data-a="rec">+ Add entry</button></div>
-  <h1 style="margin-top:6px"><span class="slab">${inrS(lOut)}</span> still to pay in ${MN[m]}${cur?`, ${inrS(n7)} of it due in the next 7 days`:''}.</h1>
-  <p class="mute">${out.length} scheduled payments, ${inn.length} expected receipts. ${od.length?`<b style="color:var(--bad)">${od.length} overdue (${inrS(od.reduce((s,o)=>s+o.left,0))}).</b>`:'Nothing overdue.'}</p>
-  <div class="kpis">
-   <div class="kpi"><span>To be paid</span><b>${inrS(lOut)}</b></div>
-   <div class="kpi"><span>Paid</span><b>${inrS(pOut)}</b></div>
-   <div class="kpi"><span>To be received</span><b style="color:var(--in)">${inrS(lIn)}</b></div>
-   <div class="kpi"><span>Received</span><b style="color:var(--in)">${inrS(gIn)}</b></div>
-   <div class="kpi"><span>Pending tasks as on date</span><b>${pend}</b></div>
+  <div class="dashhd">
+   <div class="dashhd-t">
+    <h1><span class="slab">${inrS(lOut)}</span> still to pay in ${MN[m]}${cur?`, ${inrS(n7)} of it due in the next 7 days`:''}.</h1>
+    <p class="mute">${out.length} scheduled payments, ${inn.length} expected receipts. ${od.length?`<b style="color:var(--bad)">${od.length} overdue (${inrS(od.reduce((s,o)=>s+o.left,0))}).</b>`:'Nothing overdue.'}</p>
+   </div>
+   <div class="dashhd-act">${cur?'':'<button class="sm" data-a="mnow">This month</button>'}<button class="pri" data-a="rec">+ Add entry</button></div>
+  </div>
+  <div class="kpis dashkpi">
+   <div class="kpi k-pay"><span>To be paid</span><b>${inrS(lOut)}</b></div>
+   <div class="kpi k-paid"><span>Paid</span><b>${inrS(pOut)}</b></div>
+   <div class="kpi k-recv"><span>To be received</span><b style="color:var(--in)">${inrS(lIn)}</b></div>
+   <div class="kpi k-got"><span>Received</span><b style="color:var(--in)">${inrS(gIn)}</b></div>
+   <div class="kpi k-task"><span>Pending tasks as on date</span><b>${pend}</b></div>
   </div>
   <div class="grid21" style="margin:20px 0"><div class="card calcard">${calHeader(y,m)}${calHtml}</div><div class="card daypanel" id="dayPanel">${calPanel(y,m,byDue,byPrep)}</div></div>
   <div class="card" style="margin:0 0 20px"><h2 style="margin:0 0 6px">Spend by category</h2><p class="small mute" style="margin:0 0 8px">Share of this month's scheduled payments. Variable bills count at their estimate.</p>${pie(cats)}</div>
@@ -455,11 +454,37 @@ V.calendar=()=>{
   const{html,byDue,byPrep}=calGrid(y,m);
   return`<div class="wrap view"><div class="grid21"><div class="card calcard">${calHeader(y,m)}${html}</div><div class="card daypanel" id="dayPanel">${calPanel(y,m,byDue,byPrep)}</div></div></div>`;
 };
+// Category → inline icon (lucide paths) so each strip chip carries a glyph for its category, not just text.
+const CICONS={
+ card:'<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+ zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+ home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+ phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.18 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ percent:'<line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+ bank:'<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+ coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+ tag:'<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>'};
+const CATICON={'Credit Cards':'card','EMI':'percent','Rent':'home','Rent Receipt':'home','Maintenance':'home','Electricity':'zap','Telephone':'phone','Statutory':'bank','Club Bills':'coins','Chits':'coins','Interest':'percent','OD Interest':'percent','Life Insurance':'shield','Health Insurance':'shield','Vehicle Insurance':'shield','Property Tax':'bank','Follow-up':'bell'};
+function catIcon(cat){return`<svg class="cicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CICONS[CATICON[cat]||'tag']}</svg>`}
+function catChip(cat){return cat?`<span class="chip">${catIcon(cat)}${esc(cat)}</span>`:''}
+// Day-panel items as compact strips (name + category + firm/account, amount + status on one row) — not a stacked label:value table.
 function tbl(L){if(!L.length)return'<p class="mute small">Nothing scheduled.</p>';
-  return`<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Firm</th><th>Account · mode</th><th>Due</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>${L.map(o=>`<tr class="rowclick${o.st==='done'?' done':''}" data-a="view" data-k="item:${esc(o.id)}"><td>${esc(o.it.name)}${o.it.ref?`<br><span class="small mute">${esc(o.it.ref)}</span>`:''}</td><td>${esc(o.it.firm)}</td><td>${esc([o.it.bank,o.it.mode].filter(Boolean).join(' · '))}</td><td>${dd(o.due)}</td><td class="num">${o.it.dir==='task'?'':(o.it.dir==='in'?'+':'')+inr(o.exp)}${o.est&&o.it.dir!=='task'?`<br><span class="small mute">${esc(o.basis)}</span>`:''}</td><td>${stPill(o)}</td><td><button class="sm" type="button" data-a="rec" data-k="${o.id}|${o.per}">${o.it.dir==='task'?'Done':'Record'}</button></td></tr>`).join('')}</tbody></table></div>`}
+  return`<ul class="list dlist">${L.map(o=>{const inD=o.it.dir==='in',task=o.it.dir==='task',od=o.st==='overdue'||(o.st==='partial'&&o.due<T);
+    const amt=task?'':(o.none?'<span class="asper">As per bill</span>':(inD?'+':'')+inrS(o.exp));
+    const meta=[...new Set([o.it.firm,o.it.party,o.it.bank].filter(Boolean))].join(' · ');
+    return`<li class="rowclick drow${od?' od':''}${o.st==='done'?' done':''}" data-a="view" data-k="item:${esc(o.id)}"><span class="t"><b>${esc(o.it.name)}</b><small>${catChip(o.it.cat)}${esc(meta)}${o.it.ref?' · '+esc(o.it.ref):''}</small></span><span class="num${inD?' in':''}">${amt}<br>${stPill(o)}</span></li>`}).join('')}</ul>`}
 
 function logTable(E){
   return`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>For</th><th>Mode · ref</th><th>Remarks</th><th class="num">Out</th><th class="num">In</th><th></th></tr></thead><tbody>${E.map(([k,l])=>{const it=S.items[l.item];return`<tr><td>${dmy(l.date)}</td><td>${esc(it?it.name:l.desc||'Entry')}${l.kind==='part'?' <span class="pill part">Part</span>':l.kind==='skip'?' <span class="pill">Skipped</span>':''}${l.status==='pending'?' <span class="pill">Pending approval</span>':''}<br><span class="small mute">${esc([l.firm||it?.firm,l.bank||it?.bank,it?.cat||l.cat].filter(Boolean).join(' · '))}</span></td><td>${esc([l.mode,l.ref].filter(Boolean).join(' · '))}</td><td>${esc(l.rem)}</td><td class="num">${l.dir!=='in'&&l.amt?inr(l.amt):''}</td><td class="num" style="color:var(--in)">${l.dir==='in'&&l.amt?inr(l.amt):''}</td><td><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></td></tr>`}).join('')}</tbody></table></div>`}
+// Day-panel recorded entries as compact strips (matches the Due list above).
+function logList(E){if(!E.length)return'<p class="mute small">No entries.</p>';
+  return`<ul class="list dlist">${E.map(([k,l])=>{const it=S.items[l.item],inD=l.dir==='in';
+    const amt=l.amt?(inD?'+':'')+inrS(l.amt):'';
+    const meta=[...new Set([l.firm||it?.firm,it?.party,l.bank||it?.bank,l.mode,l.ref].filter(Boolean))].join(' · ');
+    const tags=`${l.kind==='part'?'<span class="pill part">Part</span>':l.kind==='skip'?'<span class="pill">Skipped</span>':''}${l.status==='pending'?'<span class="pill">Pending</span>':''}`;
+    return`<li class="drow"><span class="t"><b>${esc(it?it.name:l.desc||'Entry')}</b><small>${tags}${catChip(it?.cat)}${esc(meta)}</small></span><span class="num${inD?' in':''}">${amt}<br><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></span></li>`}).join('')}</ul>`}
 const banksList=()=>`<datalist id="banks">${[...new Set([...Object.values(S.items).map(i=>i.bank),...brsBanks().map(b=>b.bank)].filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`;
 // Curated bank master for the Add/Edit bank-account dropdown — keeps the field a fixed list (no free text).
 const BANKS=['AU Small Finance Bank','Axis Bank','Bandhan Bank','Bank of Baroda','Bank of India','Bank of Maharashtra','Canara Bank','Central Bank of India','City Union Bank','CSB Bank','DCB Bank','Dhanlaxmi Bank','Federal Bank','HDFC Bank','ICICI Bank','IDBI Bank','IDFC First Bank','Indian Bank','Indian Overseas Bank','IndusInd Bank','Jammu & Kashmir Bank','Karnataka Bank','Karur Vysya Bank','Kotak Mahindra Bank','Punjab & Sind Bank','Punjab National Bank','RBL Bank','South Indian Bank','State Bank of India','Tamilnad Mercantile Bank','UCO Bank','Union Bank of India','Yes Bank'];
@@ -474,19 +499,19 @@ function bankDlg(id){
   <div class="form">
   <label class="full">Bank<select name="bank" required><option value="">— Select bank —</option>${bankOpts.map(bk=>`<option value="${esc(bk)}"${v.bank===bk?' selected':''}>${esc(bk)}</option>`).join('')}</select></label>
   <label>Branch<input name="branch" value="${esc(v.branch)}" placeholder="Dabagardens, Jagadamba"></label>
-  <label>Account number<input name="accNumber" value="${esc(v.accNumber)}" required inputmode="numeric" pattern="[0-9]*" placeholder="Digits only"></label>
-  <label>Type<input name="accType" list="accTypes" value="${esc(v.accType)}"></label>
+  <label>Account number<input name="accNumber" value="${esc(v.accNumber)}" required inputmode="numeric" pattern="[0-9]{6,18}" maxlength="18" placeholder="6–18 digits" title="6 to 18 digits"></label>
+  <label>Type<select name="accType">${['Savings','Current','Overdraft (OD)','Cash Credit (CC)','Loan','Term Deposit','Escrow'].map(t=>`<option value="${esc(t)}"${v.accType===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
   <label>Firm<input name="firm" value="${esc(v.firm)}" list="firms" placeholder="Firm this account belongs to"></label>
   <label>OD / CC limit ₹<input type="number" step="0.01" name="odLimit" value="${esc(v.odLimit)}"></label>
   <label>Balance ₹ <span class="small mute">(closing figure — opening balances for any period are counted forward from this)</span><input type="number" step="0.01" name="balance" value="${esc(v.balance)}" required></label>
   <label>As of<input type="date" name="balanceAsOf" value="${esc(v.balanceAsOf)}" required></label>
-  </div><datalist id="accTypes">${['Savings','Current','Overdraft (OD)','Cash Credit (CC)','Loan','Term Deposit'].map(t=>`<option value="${t}">`).join('')}</datalist><datalist id="firms">${firms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>${banksList()}`;
+  </div><datalist id="firms">${firms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>${banksList()}`;
   openDlg(body,`${id?'<button value="del" class="sm" style="margin-right:auto" formnovalidate>Delete</button>':''}<button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri">Save</button>`,async(bt,fd)=>{
     const banks=[...brsBanks()];
     if(bt==='del')return confirmDel('this bank account',()=>saveSet({banks:banks.filter(x=>x.id!==id)}));
     const acc=(fd.accNumber||'').trim();
     if(!fd.bank){dlgErr('Choose a bank from the list.');return false}
-    if(!/^[0-9]+$/.test(acc)){dlgErr('Account number must be digits only.');return false}
+    if(!/^[0-9]{6,18}$/.test(acc)){dlgErr('Account number must be 6 to 18 digits.');return false}
     const rec={id:id||'b'+Date.now().toString(36),bank:fd.bank,branch:fd.branch||'',accNumber:acc,accType:fd.accType,firm:fd.firm,
       odLimit:fd.odLimit===''?null:+fd.odLimit,
       balance:+fd.balance||0,balanceAsOf:fd.balanceAsOf};
@@ -495,7 +520,7 @@ function bankDlg(id){
     await saveSet({banks});
   });
 }
-const BANK_TYPE_ORDER=['OD','CC','CA','SB','LN','TD'];
+const BANK_TYPE_ORDER=['OD','CC','CA','SB','ES','LN','TD'];
 // The statement balance to reconcile against: the most recent one entered on or before the view's
 // as-on date (an entry "as on 8 Dec" still shows when viewing 9 Dec), not only an exact-date match.
 function latestStmt(bankId,to){const st=S.set.stmt||{},pre=bankId+'@';let best=null,bd='';for(const k in st){if(k.indexOf(pre)!==0)continue;const d=k.slice(pre.length);if(d<=to&&d>bd){bd=d;best=st[k]}}return best}
@@ -514,8 +539,12 @@ function brsBalancesTable(rows,from,to){
   const grouped=keys.length>1;
   let n=0;
   const rowHtml=(r,typeCell=`<td>${esc(r.type)}</td>`)=>{n++;const saved=latestStmt(r.id,to),diff=saved&&r.closingBalance!=null?diffPaise(saved.balance,r.closingBalance):null;
-    return`<tr><td class="num mute">${n}</td><td><button type="button" class="acctbtn" data-a="brshist" data-k="${r.id}" title="View history of ${esc(r.bankFull)}"><b>${esc(r.bankFull)}</b></button></td><td>${esc(r.firm)||'—'}</td>${typeCell}<td class="num">${esc(r.accountNo)}</td>
-    <td class="num">${r.limit?inr(r.limit):'—'}</td><td class="num">${fb(r.openingBalance)}</td><td class="num">${r.usedAmount?inr(r.usedAmount):'—'}</td><td class="num">${r.odTillDateUsed!=null?inr(r.odTillDateUsed):'—'}</td>
+    const over=r.limit!=null&&r.odTillDateUsed!=null&&r.odTillDateUsed>r.limit;
+    const usedOver=r.limit!=null&&r.usedAmount!=null&&r.usedAmount>r.limit;
+    // Red row when the statement balance for this exact date wasn't entered, or it differs from our closing.
+    const bad=!((S.set.stmt||{})[stmtKey(r.id,to)])||!!diff;
+    return`<tr${bad?' class="rowbad"':''}><td class="num mute">${n}</td><td><button type="button" class="acctbtn" data-a="brshist" data-k="${r.id}" title="View history of ${esc(r.bankFull)}"><b>${esc(r.bankFull)}</b></button></td><td>${esc(r.firm)||'—'}</td>${typeCell}<td class="num">${esc(maskAcc(r.accountNo))}</td>
+    <td class="num">${r.limit?inr(r.limit):'—'}</td><td class="num">${fb(r.openingBalance)}</td><td class="num"${usedOver?' style="color:var(--bad);font-weight:700"':''}>${r.usedAmount?inr(r.usedAmount):'—'}${usedOver?' <span class="pill bad">over limit</span>':''}</td><td class="num"${over?' style="color:var(--bad)"':''}>${r.odTillDateUsed!=null?inr(r.odTillDateUsed):'—'}${over?' <span class="pill bad">over limit</span>':''}</td>
     <td class="num">${saved?`${inr(saved.balance)}${saved.by||saved.notedAt?`<br><span class="small mute">${esc(saved.by||'')}${saved.by&&saved.notedAt?' · ':''}${saved.notedAt?fmtTs(saved.notedAt):''}</span>`:''}`:'—'}</td>
     <td class="num"><b>${fb(r.closingBalance)}</b></td>
     <td class="num">${diff==null?'—':diffHtml(diff)}</td></tr>`};
@@ -535,7 +564,7 @@ function brsDayTable(rows,opening,t){
   if(!rows.length)return'<p class="mute">Nothing booked against a bank account in this range.</p>';
   const running=withRunningBalance(rows,opening??0);
   return`<div class="scroll"><table class="stack"><thead><tr><th>S. No.</th><th>Cheque Date</th><th>Account No.</th><th>Type</th><th>Firm</th><th>Bank</th><th>Cheque No.</th><th>Party Name</th><th class="num">Amount In</th><th class="num">Amount Out</th>${opening!=null?'<th class="num">Balance</th>':''}<th>Narration</th><th>Remarks</th></tr></thead>
-  <tbody>${running.map((r,i)=>`<tr${r.pending?' style="opacity:.55"':''}><td class="num mute">${i+1}</td><td>${dmy(r.date)}</td><td class="num">${esc(r.accountTail)}</td><td>${esc(r.type)}</td><td>${esc(r.firm)}</td><td><b>${esc(r.bank)}</b></td><td>${esc(r.chequeNo)}</td><td>${esc(r.partyName)}${r.pending?' <span class="pill">Pending approval</span>':''}</td>
+  <tbody>${running.map((r,i)=>`<tr${r.pending?' style="opacity:.55"':''}><td class="num mute">${i+1}</td><td>${dmy(r.date)}</td><td class="num">${esc(r.accountMask)}</td><td>${esc(r.type)}</td><td>${esc(r.firm)}</td><td><b>${esc(r.bank)}</b></td><td>${esc(r.chequeNo)}</td><td>${esc(r.partyName)}${r.pending?' <span class="pill">Pending approval</span>':''}</td>
   <td class="num" style="color:var(--in)">${r.amountIn?inr(r.amountIn):''}</td><td class="num">${r.amountOut?inr(r.amountOut):''}</td>${opening!=null?`<td class="num">${r.pending?'<span class="mute">—</span>':inr(r.balance)}</td>`:''}<td class="small mute">${esc(r.narration)}</td><td class="small mute">${esc(r.remarks)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td></td><td><b>TOTAL · ${rows.length} ${rows.length===1?'entry':'entries'}</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="num" style="color:var(--in)"><b>${inr(t.totalIn)}</b></td><td class="num"><b>${inr(t.totalOut)}</b></td>${opening!=null?`<td class="num"><b>${inr((opening||0)+t.net)}</b></td>`:''}<td></td><td></td></tr></tfoot>
   </table></div>`;
@@ -581,7 +610,7 @@ function brsHist(bankId){
   const f=brsFacts(b),rows=brsDayRows({bankAccountId:bankId}).filter(r=>!b.balanceAsOf||r.date>b.balanceAsOf);
   const running=withRunningBalance(rows,+b.balance||0),closing=balanceAt(b,brsEntries(),ymd(T));
   const tin=rows.reduce((s,r)=>s+r.amountIn,0),tout=rows.reduce((s,r)=>s+r.amountOut,0);
-  const body=`<h2>${esc(b.bank)} · ${esc(f.accountTail||b.accNumber)}</h2>
+  const body=`<h2>${esc(b.bank)} · ${esc(f.accountMask||maskAcc(b.accNumber))}</h2>
   <p class="small mute">${esc(b.accType)}${b.firm?' · '+esc(b.firm):''} · opened at ${inr(b.balance)} as of ${esc(b.balanceAsOf)}${closing!=null?` · now <b>${inr(closing)}</b>`:''}</p>
   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Party</th><th>Cheque / ref</th><th class="num">In</th><th class="num">Out</th><th class="num">Balance</th></tr></thead>
   <tbody>${running.map(r=>`<tr><td>${dmy(r.date)}</td><td>${esc(r.partyName)}</td><td>${esc(r.chequeNo)}</td><td class="num" style="color:var(--in)">${r.amountIn?inr(r.amountIn):''}</td><td class="num">${r.amountOut?inr(r.amountOut):''}</td><td class="num">${inr(r.balance)}</td></tr>`).join('')}</tbody>
@@ -592,38 +621,59 @@ function brsHist(bankId){
 /** Manual "balance as per statement" entry, per account, as of `to`. One centred popup so the figure
  *  has a clear home; editable by admin and uploaders; each save stamps who + when for traceability.
  *  Difference vs our closing updates live as you type. */
+// Account-number <option>s for the popup, EXCLUDING any account that already has a saved statement for
+// `date` — once saved, a figure is locked (it becomes that day's opening / closing) and can't be re-entered.
+function stmtAcctOpts(date){
+  const saved=S.set.stmt||{};
+  return brsBanks().filter(b=>!saved[stmtKey(b.id,date)]).map(b=>`<option value="${b.id}">${esc(maskAcc(b.accNumber))} · ${esc(b.bank)}</option>`).join('');
+}
+// Bank · branch · firm · type for the picked account, fetched from Admin — shown under each row's select.
+function stmtFactsLine(b){return b?[esc(b.bank),esc(b.branch),esc(b.firm),esc(b.accType)].filter(Boolean).join(' · '):''}
+// One editable account+balance row. "+ Add row" appends more of these for the same day.
+function stmtRowHtml(date){
+  return`<div class="stmtrow"><div class="stmtrow-main"><select class="stmtAcctIn" aria-label="Account number"><option value="">— Account number —</option>${stmtAcctOpts(date)}</select><label class="stmtbal">Balance as per statement ₹<input type="number" step="0.01" class="stmtValIn" placeholder="Closing balance"></label></div><div class="stmtrow-facts small mute"></div></div>`;
+}
+// Accounts already entered for the date — shown locked, since the figure has become the day's opening / closing.
+function stmtLockedHtml(date){
+  const saved=S.set.stmt||{},rows=brsBanks().filter(b=>saved[stmtKey(b.id,date)]);
+  if(!rows.length)return'';
+  return`<div class="stmtlocked"><p class="small mute" style="margin:0 0 6px">Already entered for ${dmy(date)} — locked (this is the day's opening / closing):</p><ul class="list small">${rows.map(b=>{const s=saved[stmtKey(b.id,date)];return`<li><span class="t"><b>${esc(b.bank)}</b> <span class="mute num">${esc(maskAcc(b.accNumber))}</span></span><span class="num">${inr(s.balance)} <span title="Locked" aria-label="Locked">🔒</span></span></li>`}).join('')}</ul></div>`;
+}
+// Re-draw the locked list + reset to one fresh row whenever the date changes (what's locked depends on the date).
+function stmtRebuild(){const d=($('#stmtDate')&&$('#stmtDate').value)||ymd(T);const lk=$('#stmtLocked'),rw=$('#stmtRows');if(lk)lk.innerHTML=stmtLockedHtml(d);if(rw)rw.innerHTML=stmtRowHtml(d)}
 function stmtDlg(to){
   if(!S.canEdit)return;
-  // Everyone enters the bank's figure "blind" — our closing and the live difference stay hidden at
-  // upload time so nobody back-solves a number that merely matches the books. Reconciliation shows
-  // in the All Bank Balances table afterwards.
-  const bal=brsBalances(to,to),stmt=S.set.stmt||{},pend=S.set.stmtPending||{},banksById=Object.fromEntries(brsBanks().map(b=>[b.id,b]));
-  if(!bal.length){openDlg('<h2>Balance as per statement</h2><p class="mute">No bank accounts registered yet.</p>','<button value="cancel" class="pri">Close</button>',async()=>{},{mid:true});return}
-  // A statement balance is entered once and then LOCKED for that account/date. Changing it afterwards is
-  // a request that an Admin approves on the Needs-approval tab — it is never overwritten silently.
-  const row=r=>{const key=stmtKey(r.id,to),saved=stmt[key],pc=pend[key],branch=banksById[r.id]?.branch||'';
-    const cell=!saved
-      ? `<input type="number" step="0.01" class="stmtInput" data-bank="${r.id}" value="" placeholder="As per bank" style="width:150px;text-align:right">`
-      : `<div class="num"><b>${inr(saved.balance)}</b> <span title="Locked — approved value" aria-label="Locked">🔒</span></div>`
-        +(pc?`<div class="small" style="color:var(--part,#c77d14);margin-top:2px">Change to ${inr(pc.balance)} awaiting approval</div>`
-            :`<input type="number" step="0.01" class="stmtChange" data-bank="${r.id}" data-cur="${saved.balance}" value="" placeholder="Request a change" style="width:150px;text-align:right;margin-top:4px">`);
-    return`<tr><td><b>${esc(r.bankFull)}</b></td><td>${esc(branch)||'—'}</td><td>${esc(r.firm)||'—'}</td><td>${esc(r.type)||'—'}</td><td class="num">${esc(r.accountNo)}</td>
-    <td class="num">${cell}</td>
-    <td class="small mute">${saved&&saved.by?esc(saved.by):'—'}${saved&&saved.notedAt?'<br>'+fmtTs(saved.notedAt):''}</td></tr>`};
-  const body=`<h2>Balance as per statement</h2>
-  <p class="small mute">Enter each account's closing balance from the bank's own statement as on <b>${dd(pd(to))}</b>. Each account can be set <b>once</b>; after that it locks 🔒 and any change goes to an Admin for approval. Saved with your name and time, and reflected in All Bank Balances.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Bank</th><th>Branch</th><th>Firm</th><th>Type</th><th>Account No.</th><th class="num">As per statement</th><th>Last entered</th></tr></thead>
-  <tbody>${bal.map(row).join('')}</tbody></table></div>`;
+  const banks=brsBanks();
+  if(!banks.length){openDlg('<h2>Balance as per statement</h2><p class="mute">No bank accounts registered yet.</p>','<button value="cancel" class="pri">Close</button>',async()=>{},{mid:true});return}
+  // A statement can't be dated in the future; default to today (or the view's as-on date if it's today-or-earlier).
+  const date=to&&to<=ymd(T)?to:ymd(T);
+  const body=`<h2>Balance as per statement <span class="small mute" style="font-weight:600">· ${dd(T)} ${T.getFullYear()}</span></h2>
+  <p class="small mute">Pick the statement date, then add each account's closing balance from its own bank statement. Selecting an account number fills in its bank, branch, firm and type from Admin. A balance once saved <b>cannot be changed</b> — it becomes that day's opening / closing. Use <b>+ Add row</b> to enter more accounts for the same day.</p>
+  <div class="form"><label>Statement date<input type="date" id="stmtDate" value="${esc(date)}" max="${esc(ymd(T))}"></label></div>
+  <div id="stmtLocked">${stmtLockedHtml(date)}</div>
+  <div id="stmtRows">${stmtRowHtml(date)}</div>
+  <p style="margin:10px 0 0"><button type="button" class="sm" data-a="stmtAddRow">+ Add row</button></p>`;
   openDlg(body,`<button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri">Save balances</button>`,async b=>{
     if(b!=='save')return;
-    const stmtN={...(S.set.stmt||{})},pendN={...(S.set.stmtPending||{})};let added=0,proposed=0;
-    dlg.querySelectorAll('.stmtInput').forEach(inp=>{const key=stmtKey(inp.dataset.bank,to),val=inp.value.trim();if(val!==''){stmtN[key]={balance:+val,notedAt:new Date().toISOString(),by:S.me||''};added++}});
-    dlg.querySelectorAll('.stmtChange').forEach(inp=>{const key=stmtKey(inp.dataset.bank,to),val=inp.value.trim();if(val!==''&&+val!==+inp.dataset.cur){pendN[key]={balance:+val,prev:+inp.dataset.cur,at:new Date().toISOString(),by:S.me||''};proposed++}});
-    await saveSet({stmt:stmtN,stmtPending:pendN});
-    toast(proposed?`${added?added+' saved, ':''}${proposed} change${proposed>1?'s':''} sent for Admin approval.`:'Statement balances saved.');
-  },{mid:true,wide:true});
+    const d=($('#stmtDate')&&$('#stmtDate').value)||date;
+    const saved={...(S.set.stmt||{})},picked=new Set();let count=0,err='';
+    for(const r of wd.querySelectorAll('#stmtRows .stmtrow')){
+      const acctId=(r.querySelector('.stmtAcctIn')||{}).value||'',val=((r.querySelector('.stmtValIn')||{}).value||'').trim();
+      if(!acctId&&val==='')continue;
+      if(!acctId){err='Pick an account for every balance you enter.';break}
+      if(val===''){err='Enter the balance for each account row, or clear the account.';break}
+      if(saved[stmtKey(acctId,d)]){err='That account already has a statement balance for '+dmy(d)+' — it cannot be changed.';break}
+      if(picked.has(acctId)){err='Each account can be entered only once per day.';break}
+      picked.add(acctId);saved[stmtKey(acctId,d)]={balance:+val,notedAt:new Date().toISOString(),by:S.me||''};count++;
+    }
+    if(err){dlgErr(err);return false}
+    if(!count){dlgErr('Add at least one account and its balance.');return false}
+    await saveSet({stmt:saved});
+    toast(count>1?count+' statement balances saved.':'Statement balance saved.');
+  },{mid:true});
 }
-const BRS_TABS=[['odca','OD/CA'],['day','Day statement'],['periodic','Periodic statement'],['all','All']];
+const BRS_TABS=[['all','All'],['odca','OD/CA'],['day','Day statement'],['periodic','Periodic statement']];
+const BRS_TYPES=[['all','All types'],['odca','OD / CA'],['SB','Savings'],['CA','Current'],['CC','Cash Credit'],['ES','Escrow'],['TD','Term Deposit'],['LN','Loan']];
 const BRS_PERIODS=[['tw','This week'],['tm','This month'],['lm','Last month'],['tfy','This FY'],['lfy','Last FY'],['custom','Custom range…']];
 /* Maker-checker queue, shown on BRS. Approvers/Admins get Approve/Reject per entry; everyone else sees a
  * read-only "awaiting approval" note. Pending money is NOT in any balance until released. */
@@ -631,7 +681,7 @@ function brsPendingCard(){
   const p=pendingLogs();if(!APPROVALS||!p.length)return'';
   const net=p.reduce((s,l)=>s+(l.dir==='in'?+l.amt||0:-(+l.amt||0)),0);
   if(!S.canApprove)return`<div class="card" style="margin:12px 0;border-left:3px solid var(--part,#c77d14)"><p class="small" style="margin:0"><b>${p.length} entr${p.length>1?'ies':'y'} awaiting approval.</b> Not counted in any balance until an Approver or Admin releases ${p.length>1?'them':'it'}.</p></div>`;
-  const row=l=>{const b=bankOf(l),f=brsFacts(b);return`<tr><td>${esc(l.date)}</td><td><b>${esc(b?b.bank:'—')}</b> <span class="small mute num">${esc(f.accountTail)}</span></td><td>${esc(S.items[l.item]?.name||l.desc||'Entry')}${l.narration?`<br><span class="small mute">${esc(l.narration)}</span>`:''}</td><td class="num">${l.dir==='in'?`<span style="color:var(--in)">+${inr(l.amt)}</span>`:inr(l.amt)}</td><td class="small mute">${esc(l.by||'—')}</td><td><button class="sm pri" type="button" data-a="pfapprove" data-k="${l.id}">Approve</button> <button class="sm" type="button" data-a="pfreject" data-k="${l.id}">Reject</button></td></tr>`};
+  const row=l=>{const b=bankOf(l),f=brsFacts(b);return`<tr><td>${esc(l.date)}</td><td><b>${esc(b?b.bank:'—')}</b> <span class="small mute num">${esc(f.accountMask)}</span></td><td>${esc(S.items[l.item]?.name||l.desc||'Entry')}${l.narration?`<br><span class="small mute">${esc(l.narration)}</span>`:''}</td><td class="num">${l.dir==='in'?`<span style="color:var(--in)">+${inr(l.amt)}</span>`:inr(l.amt)}</td><td class="small mute">${esc(l.by||'—')}</td><td><button class="sm pri" type="button" data-a="pfapprove" data-k="${l.id}">Approve</button> <button class="sm" type="button" data-a="pfreject" data-k="${l.id}">Reject</button></td></tr>`};
   return`<div class="card" style="margin:12px 0;padding:0;border-left:3px solid var(--part,#c77d14)">
    <div class="row" style="justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><h2 style="margin:0">Awaiting approval · ${p.length}</h2><span class="small mute">Net ${inrS(net)} held out of balances</span></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Bank</th><th>For</th><th class="num">Amount</th><th>Entered by</th><th></th></tr></thead><tbody>${p.map(row).join('')}</tbody></table></div>
@@ -647,9 +697,11 @@ V.brs=()=>{
   const dayRows=brsDayRows({from,to,bankAccountId:br.bankId==='all'?undefined:br.bankId});
   let bal=brsBalances(from,to,!ranged);
   if(br.sheet==='odca')bal=bal.filter(r=>r.type==='OD'||r.type==='CA');
+  if(br.type&&br.type!=='all')bal=bal.filter(r=>br.type==='odca'?(r.type==='OD'||r.type==='CA'):r.type===br.type);
+  if(br.bankId!=='all')bal=bal.filter(r=>r.id===br.bankId);
   const t=brsTotals(dayRows);
   // Never net cash against borrowings: show liquid cash and drawn credit as two separate figures.
-  const cashAssets=bal.filter(r=>['SB','CA','TD'].includes(r.type)).reduce((s,r)=>s+Math.max(0,r.closingBalance||0),0);
+  const cashAssets=bal.filter(r=>['SB','CA','TD','ES'].includes(r.type)).reduce((s,r)=>s+Math.max(0,r.closingBalance||0),0);
   const borrowings=bal.filter(r=>['OD','CC','LN'].includes(r.type)).reduce((s,r)=>s+Math.max(0,-(r.closingBalance||0)),0);
   const bank=banks.find(b=>b.id===br.bankId);
   const openingForDay=bank?balanceAt(bank,brsEntries(),dayBefore(from)):null;
@@ -665,16 +717,17 @@ V.brs=()=>{
   ${brsPendingCard()}
   ${(()=>{const showDates=br.sheet==='day'||(br.sheet==='periodic'&&br.period==='custom');return`<div class="brsbar">
    <div class="chips">${BRS_TABS.map(([k,l])=>`<button type="button" class="sm${br.sheet===k?' on':''}" data-a="brssheet" data-k="${k}">${l}</button>`).join('')}</div>
-   <select id="brsBank" aria-label="Bank account"><option value="all">All bank accounts</option>${banks.map(b=>`<option value="${b.id}"${br.bankId===b.id?' selected':''}>${esc(b.bank)} · ${esc((b.accNumber||'').slice(-4))}</option>`).join('')}</select>
+   <select id="brsBank" aria-label="Bank account"><option value="all">All bank accounts</option>${banks.map(b=>`<option value="${b.id}"${br.bankId===b.id?' selected':''}>${esc(b.bank)} · ${esc(maskAcc(b.accNumber))}</option>`).join('')}</select>
+   ${br.sheet!=='day'?`<select id="brsType" aria-label="Account type">${BRS_TYPES.map(([k,l])=>`<option value="${k}"${br.type===k?' selected':''}>${l}</option>`).join('')}</select>`:''}
    ${br.sheet==='periodic'?`<select id="brsPeriodSel" aria-label="Period">${BRS_PERIODS.map(([k,l])=>`<option value="${k}"${br.period===k?' selected':''}>${l}</option>`).join('')}</select>`:''}
    ${showDates?`<input type="date" id="brsFrom" value="${esc(br.from)}" max="${esc(br.to)}" aria-label="From"><span class="small mute">to</span><input type="date" id="brsTo" value="${esc(br.to)}" min="${esc(br.from)}" aria-label="To">`:''}
   </div>`})()}
   <div class="card" style="padding:0">
    <div class="row" style="justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)">
-    <div class="row" style="gap:10px"><h2 style="margin:0">${title}</h2><span class="small mute num">${from===to?'as on '+dd(pd(to)):dd(pd(from))+' — '+dd(pd(to))}${br.sheet==='day'&&bank?' · '+esc(bank.bank)+' '+esc((bank.accNumber||'').slice(-4)):''}</span></div>
+    <div class="row" style="gap:10px"><h2 style="margin:0">${title}</h2><span class="small mute num">${from===to?'as on '+dd(pd(to)):dd(pd(from))+' — '+dd(pd(to))}${br.sheet==='day'&&bank?' · '+esc(bank.bank)+' '+esc(maskAcc(bank.accNumber)):''}</span></div>
     <div class="row" style="gap:8px"><button class="sm" type="button" data-a="export">Export sheet</button><button class="sm" type="button" data-a="print">Print</button>${S.canEdit?`<button class="sm" type="button" data-a="stmtdlg" data-to="${esc(to)}">Balance as per statement</button>`:''}<button class="pri sm" type="button" data-a="rec" data-bank="${esc(bank?bank.id:'')}">+ Add entry</button></div>
    </div>
-   <div id="brsPrint">${br.sheet==='day'?brsDayTable(dayRows,br.bankId==='all'?null:openingForDay,t):brsBalancesTable(bal,from,to)}</div>
+   <div id="brsPrint"><div class="brsprinthead"><div class="phl">Generated on ${dmy(ymd(T))}</div><div class="pht">${esc(title)}</div><div class="phr">${from===to?'As on '+dmy(to):'From '+dmy(from)+' to '+dmy(to)}</div></div>${br.sheet==='day'?brsDayTable(dayRows,br.bankId==='all'?null:openingForDay,t):brsBalancesTable(bal,from,to)}</div>
   </div>${banks.length?`<p class="small mute" style="margin-top:8px">${banks.length} account${banks.length!==1?'s':''} registered.</p>`:''}
   </div>`;
 };
@@ -690,15 +743,18 @@ V.schedule=()=>{
   const details=f.cat?[...new Set(all.filter(([,i])=>i.cat===f.cat).map(([,i])=>detailLabel(i)).filter(Boolean))].sort():[];
   const q=f.q.toLowerCase(),L=all.filter(([,i])=>(!f.cat||i.cat===f.cat)&&(!f.detail||detailLabel(i)===f.detail)&&(!f.firm||i.firm===f.firm)&&(!f.ptype||payType(i)===f.ptype)&&(!f.st||i.status===f.st)&&(!q||[i.name,i.party,i.ref,i.bank,i.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>a[1].cat.localeCompare(b[1].cat)||(+a[1].due)-(+b[1].due));
   const fq={monthly:'Monthly',yearly:'Yearly',quarterly:'Quarterly',halfyearly:'Half-yearly'};
+  // Dues now: outstanding (overdue / part-paid / due-today) occurrences per item over a recent window.
+  const dueMap={};occRange(addD(T,-93),addD(T,7)).forEach(o=>{if(o.it.dir==='task'||o.left<=0)return;if(o.st==='overdue'||o.st==='partial'||(o.st==='pending'&&o.due<=T)){const d=dueMap[o.id]=dueMap[o.id]||{amt:0,overdue:false,due:o.due};d.amt+=o.left;if(o.st==='overdue')d.overdue=true;if(o.due<d.due)d.due=o.due}});
+  const totalDue=Object.values(dueMap).reduce((s,d)=>s+d.amt,0),dueCount=Object.keys(dueMap).length;
   return`<div class="wrap view"><div class="row" style="justify-content:flex-end"><button class="pri sm" data-a="newitem">+ Add entry</button></div>
-  <p class="mute">${all.length} entries · ${all.filter(([,i])=>i.status==='active').length} active · ${all.filter(([,i])=>i.status==='review').length} need review${all.some(([,i])=>i.status==='delete')?` · ${all.filter(([,i])=>i.status==='delete').length} pending deletion`:''}. Only active entries count in the dashboard and calendar.</p>
-  <div class="seg" style="margin:14px 0 2px">${[['','All'],['full','Paid / received'],['card','Card payment'],['advance','Advance']].map(([v,l])=>`<button type="button" class="segb${(f.ptype||'')===v?' on':''}" data-a="ftype" data-k="${v}">${l}</button>`).join('')}</div>
-  <div class="form" style="margin:8px 0 14px"><label>Category<select id="fcatSel"><option value="">All categories</option>${cats.map(c=>`<option value="${esc(c)}"${f.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
-  <label>Search<input id="fq" value="${esc(f.q)}" placeholder="Name, payee, account, ref…"></label>
+  <p class="mute" style="margin:4px 0 0">${all.length} entries · ${all.filter(([,i])=>i.status==='active').length} active · ${all.filter(([,i])=>i.status==='review').length} need review${all.some(([,i])=>i.status==='delete')?` · ${all.filter(([,i])=>i.status==='delete').length} pending deletion`:''}. Only active entries count in the dashboard and calendar.${totalDue?` · <b style="color:var(--bad)">${inrS(totalDue)}</b> currently due across ${dueCount} ${dueCount===1?'entry':'entries'}`:''}</p>
+  <div class="form" style="margin:10px 0 12px"><label>Type<select id="ftype"><option value="">All types</option>${[['full','Paid / received'],['card','Card payment'],['advance','Advance']].map(([v,l])=>`<option value="${v}"${f.ptype===v?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Category<select id="fcatSel"><option value="">All categories</option>${cats.map(c=>`<option value="${esc(c)}"${f.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <label>Firm<select id="ffirm"><option value="">All firms</option>${firms.map(x=>`<option value="${esc(x)}"${f.firm===x?' selected':''}>${esc(x)}</option>`).join('')}</select></label>
+  <label>Search<input id="fq" value="${esc(f.q)}" placeholder="Name, payee, account, ref…"></label>
   ${details.length?`<label>${esc(f.cat)} no. / account<select id="fdetail"><option value="">All</option>${details.map(d=>`<option value="${esc(d)}"${f.detail===d?' selected':''}>${esc(d)}</option>`).join('')}</select></label>`:''}</div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Category</th><th>Firm</th><th>Account · mode</th><th>Due</th><th class="num">Amount</th><th></th></tr></thead><tbody>
-  ${L.map(([id,i])=>`<tr class="rowclick" data-a="view" data-k="item:${esc(id)}"><td><b>${esc(i.name)}</b>${i.status!=='active'?` <span class="pill rev">${i.status==='review'?'Needs review':i.status==='delete'?'Pending deletion':'Closed'}</span>`:''}${i.party?`<br><span class="small mute">${esc(i.party)}</span>`:''}${i.ref?`<br><span class="small mute">${esc(i.ref)}</span>`:''}</td><td>${esc(i.cat)}${i.dir==='in'?' <span class="pill in">In</span>':''}</td><td>${esc(i.firm)}</td><td>${esc([i.bank,i.mode].filter(Boolean).join(' · '))}</td><td>${i.freq==='monthly'?'Day '+esc(i.due):esc(fq[i.freq]||i.freq)+': '+esc(i.due)+' '+(i.months||[]).map(x=>MN[x-1]?.slice(0,3)).join(', ')}${i.prep&&i.freq==='monthly'&&i.dir==='out'?`<br><span class="small mute">prepare ${esc(i.prep)}</span>`:''}</td><td class="num">${i.amt!=null&&i.amt!==''?inr(i.amt):i.dir==='task'?'':`<span class="small mute">As per bill${i.est?'<br>est. '+inr(i.est):''}</span>`}</td><td><button class="sm" type="button" data-a="view" data-k="item:${id}">View</button> <button class="sm" type="button" data-a="edititem" data-k="${id}">Edit</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Category</th><th>Firm</th><th>Account · mode</th><th>Due</th><th class="num">Amount</th><th class="num">Dues now</th><th></th></tr></thead><tbody>
+  ${L.map(([id,i])=>`<tr class="rowclick" data-a="view" data-k="item:${esc(id)}"><td><b>${esc(i.name)}</b>${i.status!=='active'?` <span class="pill rev">${i.status==='review'?'Needs review':i.status==='delete'?'Pending deletion':'Closed'}</span>`:''}${i.party?`<br><span class="small mute">${esc(i.party)}</span>`:''}${i.ref?`<br><span class="small mute">${esc(i.ref)}</span>`:''}</td><td>${esc(i.cat)}${i.dir==='in'?' <span class="pill in">In</span>':''}</td><td>${esc(i.firm)}</td><td>${esc([i.bank,i.mode].filter(Boolean).join(' · '))}</td><td>${i.freq==='monthly'?'Day '+esc(i.due):esc(fq[i.freq]||i.freq)+': '+esc(i.due)+' '+(i.months||[]).map(x=>MN[x-1]?.slice(0,3)).join(', ')}${i.prep&&i.freq==='monthly'&&i.dir==='out'?`<br><span class="small mute">prepare ${esc(i.prep)}</span>`:''}</td><td class="num">${i.amt!=null&&i.amt!==''?inr(i.amt):i.dir==='task'?'':`<span class="small mute">As per bill${i.est?'<br>est. '+inr(i.est):''}</span>`}</td><td class="num">${dueMap[id]?`<b style="color:${dueMap[id].overdue?'var(--bad)':'var(--ink)'}">${inr(dueMap[id].amt)}</b><br><span class="small mute">${dueMap[id].overdue?'overdue ':'due '}${dd(dueMap[id].due)}</span>`:'<span class="mute">—</span>'}</td><td><button class="sm" type="button" data-a="view" data-k="item:${id}">View</button> <button class="sm" type="button" data-a="edititem" data-k="${id}">Edit</button></td></tr>`).join('')}</tbody></table></div></div>`;
 };
 
 V.setup=()=>{
@@ -728,7 +784,7 @@ V.admin=()=>{
 
   const accountsBlock=`
   ${banks.length?`<div class="scroll"><table class="stack"><thead><tr><th>Bank</th><th>Account No.</th><th>Type</th><th>Firm</th><th class="num">OD/CC limit</th><th class="num">Balance</th><th>As of</th><th></th></tr></thead>
-  <tbody>${banks.map(b=>`<tr><td><b>${esc(b.bank)}</b></td><td class="num">${esc(b.accNumber)}</td><td>${esc(b.accType)}</td><td>${esc(b.firm)||'—'}</td><td class="num">${b.odLimit?inr(b.odLimit):'—'}</td><td class="num">${inr(b.balance)}</td><td>${dmy(b.balanceAsOf)}</td><td><button class="sm" type="button" data-a="editbank" data-k="${b.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No bank accounts yet. Add one to start tracking it on BRS.</p>'}`;
+  <tbody>${banks.map(b=>`<tr><td><b>${esc(b.bank)}</b></td><td class="num">${esc(maskAcc(b.accNumber))}</td><td>${esc(b.accType)}</td><td>${esc(b.firm)||'—'}</td><td class="num">${b.odLimit?inr(b.odLimit):'—'}</td><td class="num">${inr(b.balance)}</td><td>${dmy(b.balanceAsOf)}</td><td><button class="sm" type="button" data-a="editbank" data-k="${b.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No bank accounts yet. Add one to start tracking it on BRS.</p>'}`;
 
   const itemsCard=(pendingEdit.length+pendingDel.length)?`<div class="card" style="margin:16px 0 0"><p class="small mute" style="margin:0 0 10px">Changes submitted on the Master page by a non-Admin.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Firm</th><th class="num">Amount</th><th>Requested</th><th>Submitted</th><th></th></tr></thead><tbody>
@@ -738,7 +794,7 @@ V.admin=()=>{
   const stmtCard=stmtPend.length?`<div class="card" style="margin:16px 0 0;padding:0">
   <div class="row" style="justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)"><h2 style="margin:0">Statement balance changes</h2><span class="small mute">${stmtPend.length} to review</span></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Bank account</th><th>As on</th><th class="num">Current</th><th class="num">Proposed</th><th>Requested by</th><th></th></tr></thead><tbody>
-  ${stmtPend.map(([key,pc])=>{const at=key.indexOf('@'),bkId=key.slice(0,at),asOf=key.slice(at+1),bk=bankById(bkId);return`<tr><td><b>${esc(bk?bk.bank:'—')}</b>${bk?` <span class="small mute num">${esc((bk.accNumber||'').slice(-4))}</span>`:''}${bk&&bk.firm?`<br><span class="small mute">${esc(bk.firm)}</span>`:''}</td><td>${esc(dd(pd(asOf)))}</td><td class="num">${inr(pc.prev)}</td><td class="num"><b>${inr(pc.balance)}</b></td><td class="small mute">${esc(pc.by||'—')}${pc.at?'<br>'+fmtTs(pc.at):''}</td><td><button class="sm pri" type="button" data-a="stmtapprove" data-k="${esc(key)}">Approve</button> <button class="sm" type="button" data-a="stmtreject" data-k="${esc(key)}">Reject</button></td></tr>`}).join('')}
+  ${stmtPend.map(([key,pc])=>{const at=key.indexOf('@'),bkId=key.slice(0,at),asOf=key.slice(at+1),bk=bankById(bkId);return`<tr><td><b>${esc(bk?bk.bank:'—')}</b>${bk?` <span class="small mute num">${esc(maskAcc(bk.accNumber))}</span>`:''}${bk&&bk.firm?`<br><span class="small mute">${esc(bk.firm)}</span>`:''}</td><td>${esc(dd(pd(asOf)))}</td><td class="num">${inr(pc.prev)}</td><td class="num"><b>${inr(pc.balance)}</b></td><td class="small mute">${esc(pc.by||'—')}${pc.at?'<br>'+fmtTs(pc.at):''}</td><td><button class="sm pri" type="button" data-a="stmtapprove" data-k="${esc(key)}">Approve</button> <button class="sm" type="button" data-a="stmtreject" data-k="${esc(key)}">Reject</button></td></tr>`}).join('')}
   </tbody></table></div></div>`:'';
   const needsBlock=(itemsCard||stmtCard)?itemsCard+stmtCard:'<p class="mute" style="margin-top:16px">Nothing is waiting for approval.</p>';
 
@@ -785,7 +841,7 @@ function partySelect(name,val,opts){opts=opts||{};const v=val||'';return`<select
 const isChequeMode=m=>/che?que|chq|neft|rtgs/i.test(m||'');
 const cheqLabel=(book,no)=>((book&&book.prefix)||'')+no;
 // Every cheque number already issued from a given account (across all its books), as a Set.
-function usedChequeNos(bankId){const s=new Set();Object.values(S.logs).forEach(l=>{if(!isChequeMode(l.mode))return;const bk=bankOf(l);if(!bk||bk.id!==bankId)return;const n=parseChequeNo(l.ref);if(n!=null)s.add(n)});return s}
+function usedChequeNos(bankId){const s=new Set();Object.values(S.logs).forEach(l=>{if(!isChequeMode(l.mode)||l.dir==='in')return;const bk=bankOf(l);if(!bk||bk.id!==bankId)return;const n=parseChequeNo(l.ref);if(n!=null)s.add(n)});return s}
 // Leaf accounting for one book.
 function cheqStat(b){const used=usedChequeNos(b.bankId),start=+b.startNo||0,total=+b.leaves||0;let u=0;for(let i=0;i<total;i++)if(used.has(start+i))u++;const left=total-u,remindAt=Math.max(20,+b.remindAt||20);return{total,used:u,left,remindAt,low:left<=remindAt,pct:total?Math.min(100,Math.round(u/total*100)):0}}
 const cheqLow=()=>cheqBooks().map(b=>({b,...cheqStat(b)})).filter(x=>x.low);
@@ -794,7 +850,7 @@ function remindCheques(){const low=cheqLow();if(low.length)notify(`${low.length}
 function availableCheques(bankId){const used=usedChequeNos(bankId),out=[];cheqBooks().filter(b=>b.bankId===bankId).forEach(b=>{const start=+b.startNo||0,total=+b.leaves||0;for(let i=0;i<total;i++){const no=start+i;if(!used.has(no))out.push({no,label:cheqLabel(b,no),book:b})}});return out.sort((a,b)=>a.no-b.no)}
 const cheqParty=l=>{const it=l.item&&S.items[l.item];return it?it.name:(l.desc||'—')};
 // Every issued cheque across all accounts, newest first — the register's transaction history.
-function cheqTxns(){const books=cheqBooks(),rows=[];Object.entries(S.logs).forEach(([id,l])=>{if(!isChequeMode(l.mode))return;const no=parseChequeNo(l.ref);if(no==null)return;const bk=bankOf(l);if(!bk)return;const book=books.find(b=>b.bankId===bk.id&&no>=(+b.startNo)&&no<=(+b.startNo+(+b.leaves||0)-1));rows.push({logId:id,l,no,label:cheqLabel(book,no),bank:bk,book})});return rows.sort((a,b)=>(b.l.date||'').localeCompare(a.l.date||'')||b.no-a.no)}
+function cheqTxns(){const books=cheqBooks(),rows=[];Object.entries(S.logs).forEach(([id,l])=>{if(!isChequeMode(l.mode)||l.dir==='in')return;const no=parseChequeNo(l.ref);if(no==null)return;const bk=bankOf(l);if(!bk)return;const book=books.find(b=>b.bankId===bk.id&&no>=(+b.startNo)&&no<=(+b.startNo+(+b.leaves||0)-1));rows.push({logId:id,l,no,label:cheqLabel(book,no),bank:bk,book})});return rows.sort((a,b)=>(b.l.date||'').localeCompare(a.l.date||'')||b.no-a.no)}
 
 function cheqBlock(){
   const books=cheqBooks(),low=cheqLow(),txns=cheqTxns();
@@ -803,20 +859,22 @@ function cheqBlock(){
    <div class="row" style="justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)"><h2 style="margin:0;font-size:1.05rem">Cheque books</h2><span class="small mute">${books.length} book${books.length>1?'s':''}</span></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Bank account</th><th class="num">A/C No.</th><th class="num">Series</th><th class="num">Leaves</th><th class="num">Used</th><th class="num">Left</th><th>Status</th><th></th></tr></thead>
    <tbody>${books.map(b=>{const st=cheqStat(b),bk=bankById(b.bankId),s=+b.startNo||0,e=s+(+b.leaves||0)-1;
-     return`<tr><td>${bk?`<button type="button" class="linklike" data-a="bankcheques" data-k="${esc(bk.id)}"><b>${esc(bk.bank)}</b></button>`:'<b>—</b>'}${bk&&bk.firm?`<br><span class="small mute">${esc(bk.firm)}</span>`:''}</td><td class="num">${esc(bk?bk.accNumber:'')}</td><td class="num">${esc(cheqLabel(b,s))}–${esc(cheqLabel(b,e))}</td><td class="num">${st.total}</td><td class="num">${st.used}</td><td class="num"><b${st.low?' style="color:var(--bad)"':''}>${st.left}</b></td>
+     return`<tr><td>${bk?`<button type="button" class="linklike" data-a="bankcheques" data-k="${esc(bk.id)}"><b>${esc(bk.bank)}</b></button>`:'<b>—</b>'}${bk&&bk.firm?`<br><span class="small mute">${esc(bk.firm)}</span>`:''}</td><td class="num">${esc(bk?maskAcc(bk.accNumber):'')}</td><td class="num">${esc(cheqLabel(b,s))}–${esc(cheqLabel(b,e))}</td><td class="num">${st.total}</td><td class="num">${st.used}</td><td class="num"><b${st.low?' style="color:var(--bad)"':''}>${st.left}</b></td>
      <td style="min-width:140px"><div style="height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:4px"><div style="height:100%;width:${st.pct}%;background:${st.low?'var(--bad)':'var(--ink)'}"></div></div>${st.low?`<span class="pill bad">Low · remind at ${st.remindAt} left</span>`:`<span class="small mute">${st.pct}% used</span>`}</td>
      <td><button class="sm" type="button" data-a="editcheqbook" data-k="${b.id}">Edit</button></td></tr>`}).join('')}</tbody></table></div></div>`:'<p class="mute" style="margin-top:16px">No cheque books yet. Add one to track its leaves and the cheques issued from it.</p>';
   const cf=S.cheq||{bank:'all',sort:'date',dir:'desc'};
   const cbanks=[...new Map(txns.map(r=>[r.bank.id,r.bank])).values()].sort((a,b)=>(a.bank||'').localeCompare(b.bank||''));
   let crows=cf.bank==='all'?txns:txns.filter(r=>r.bank.id===cf.bank);
+  if(cf.today){const _ti=ymd(T);crows=crows.filter(r=>r.l.date===_ti)}
   const cdir=cf.dir==='asc'?1:-1,ckey={date:r=>r.l.date||'',no:r=>r.no,bank:r=>r.bank.bank||'',party:r=>cheqParty(r.l)||'',amt:r=>+r.l.amt||0}[cf.sort]||(r=>r.l.date||'');
   crows=[...crows].sort((a,b)=>{const x=ckey(a),y=ckey(b),c=typeof x==='number'?x-y:String(x).localeCompare(String(y));return (c||(b.no-a.no))*cdir});
   const cTh=(key,label,cls)=>`<th class="${cls||''} chqsort" data-a="cheqsort" data-k="${key}">${label}${cf.sort===key?` <span class="sortar">${cf.dir==='asc'?'↑':'↓'}</span>`:''}</th>`;
-  const bankF=cbanks.length>1?`<select class="sm" id="cheqBankF" style="min-height:34px;height:34px;padding:6px 30px 6px 12px;width:auto;max-width:280px"><option value="all">All accounts</option>${cbanks.map(b=>`<option value="${esc(b.id)}"${cf.bank===b.id?' selected':''}>${esc(b.bank)} · ${esc((b.accNumber||'').slice(-4))}</option>`).join('')}</select>`:'';
+  const bankF=cbanks.length>1?`<select class="sm" id="cheqBankF" style="min-height:34px;height:34px;padding:6px 30px 6px 12px;width:auto;max-width:280px"><option value="all">All accounts</option>${cbanks.map(b=>`<option value="${esc(b.id)}"${cf.bank===b.id?' selected':''}>${esc(b.bank)} · ${esc(maskAcc(b.accNumber))}</option>`).join('')}</select>`:'';
+  const cheqTodayBtn=txns.length?`<button type="button" class="sm${cf.today?' on':''}" data-a="cheqtoday" style="min-height:34px;height:34px">Today</button>`:'';
   const histCard=`<div class="card" style="margin:16px 0 0;padding:0">
-   <div class="row" style="justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap"><div class="row" style="gap:9px;align-items:baseline"><h2 style="margin:0;font-size:1.05rem">Issued cheques</h2><span class="small mute">${crows.length}${cf.bank!=='all'?' of '+txns.length:''} issued</span></div>${bankF}</div>
+   <div class="row" style="justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap"><div class="row" style="gap:9px;align-items:baseline"><h2 style="margin:0;font-size:1.05rem">Issued cheques</h2><span class="small mute">${crows.length}${cf.bank!=='all'||cf.today?' of '+txns.length:''} issued${cf.today?' today':''}</span></div><div class="row" style="gap:8px;align-items:center">${cheqTodayBtn}${bankF}</div></div>
    ${txns.length?(crows.length?`<div class="scroll"><table class="stack"><thead><tr>${cTh('date','Date')}${cTh('no','Cheque no.','num')}${cTh('bank','Bank account')}${cTh('party','Party / for')}${cTh('amt','Amount','num')}<th>Entered by</th><th></th></tr></thead>
-   <tbody>${crows.map(r=>`<tr><td>${r.l.date?dmy(r.l.date):'—'}</td><td class="num"><b>${esc(r.label)}</b>${r.book?'':' <span class="pill">no book</span>'}</td><td><button type="button" class="linklike" data-a="bankcheques" data-k="${esc(r.bank.id)}">${esc(r.bank.bank)}</button> <span class="small mute num">${esc((r.bank.accNumber||'').slice(-4))}</span></td><td>${esc(cheqParty(r.l))}</td><td class="num">${r.l.amt?inr(r.l.amt):'—'}</td><td class="small mute">${esc(r.l.by||'—')}</td><td><button class="sm" type="button" data-a="cheqview" data-k="${esc(r.logId)}">View</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute" style="padding:12px 16px;margin:0">No cheques for this account.</p>'):'<p class="mute" style="padding:12px 16px;margin:0">No cheques issued yet. Record a payment with mode NEFT or RTGS on BRS and it shows up here automatically.</p>'}</div>`;
+   <tbody>${crows.map(r=>`<tr><td>${r.l.date?dmy(r.l.date):'—'}</td><td class="num"><b>${esc(r.label)}</b>${r.book?'':' <span class="pill">no book</span>'}</td><td><button type="button" class="linklike" data-a="bankcheques" data-k="${esc(r.bank.id)}">${esc(r.bank.bank)}</button> <span class="small mute num">${esc(maskAcc(r.bank.accNumber))}</span></td><td>${esc(cheqParty(r.l))}</td><td class="num">${r.l.amt?inr(r.l.amt):'—'}</td><td class="small mute">${esc(r.l.by||'—')}</td><td><button class="sm" type="button" data-a="cheqview" data-k="${esc(r.logId)}">View</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute" style="padding:12px 16px;margin:0">No cheques for this account.</p>'):'<p class="mute" style="padding:12px 16px;margin:0">No cheques issued yet. Record a payment with mode NEFT or RTGS on BRS and it shows up here automatically.</p>'}</div>`;
   return`${banner}${booksCard}${histCard}`;
 }
 
@@ -828,7 +886,7 @@ function cheqBookDlg(id){
   const v=b?{...b,remindAt:Math.max(20,+b.remindAt||20)}:{bankId:banks[0].id,prefix:'',startNo:'',leaves:100,remindAt:20,issuedOn:ymd(T),note:''};
   const body=`<h2>${id?'Edit cheque book':'Add cheque book'}</h2>
   <div class="form">
-  <label class="full">Bank account<select name="bankId" required>${banks.map(x=>`<option value="${esc(x.id)}"${x.id===v.bankId?' selected':''}>${esc(x.bank)} · ${esc((x.accNumber||'').slice(-4))}${x.firm?' · '+esc(x.firm):''}</option>`).join('')}</select></label>
+  <label class="full">Bank account<select name="bankId" required>${banks.map(x=>`<option value="${esc(x.id)}"${x.id===v.bankId?' selected':''}>${esc(x.bank)} · ${esc(maskAcc(x.accNumber))}${x.firm?' · '+esc(x.firm):''}</option>`).join('')}</select></label>
   <label>Start cheque no.<input type="number" name="startNo" value="${esc(v.startNo)}" required placeholder="312001"></label>
   <label>Leaves in book<input type="number" name="leaves" min="1" value="${esc(v.leaves)}" required></label>
   <label>Remind when leaves left ≤<input type="number" name="remindAt" min="0" value="${esc(v.remindAt)}"></label>
@@ -856,7 +914,7 @@ function cheqView(logId){
   // Same field layout as the Edit-entry dialog (recDlg), read-only — the view mirrors the editor.
   const vIn=l.dir==='in'?(l.amt?inr(l.amt):''):'',vOut=l.dir==='in'?'':(l.amt?inr(l.amt):'');
   const statusLabel={paid:'Paid / received in full',part:'Part payment',skip:'Not payable this month'}[l.kind]||(l.kind||'—');
-  const bankName=bk?bk.bank:(l.bank||''),last4=bk?(bk.accNumber||'').slice(-4):'';
+  const bankName=bk?bk.bank:(l.bank||''),last4=bk?maskAcc(bk.accNumber):'';
   const body=`<h2>Cheque ${esc(label)}</h2>
   <div class="form roform">
   <label class="full">Party<input value="${esc(cheqParty(l))}" readonly></label>
@@ -1025,7 +1083,7 @@ function importDlg(presetTo){
   const to=presetTo||S.brs.to||ymd(T);
   const body=`<h2>Import bank statement (CSV)</h2>
   <p class="small mute">Reads a downloaded bank statement, sets its closing balance as the "Balance as per statement" for the chosen account, and reconciles each line against your register. Columns are auto-detected (Date, Debit/Withdrawal, Credit/Deposit or a signed Amount, Balance, Narration).</p>
-  <div class="form"><label>Account<select name="bank" id="stmtBank">${banks.map(b=>`<option value="${b.id}">${esc(b.bank)} ${esc(b.accNumber||'')} · ${esc(typeCode(b.accType))}</option>`).join('')}</select></label>
+  <div class="form"><label>Account<select name="bank" id="stmtBank">${banks.map(b=>`<option value="${b.id}">${esc(b.bank)} ${esc(maskAcc(b.accNumber))} · ${esc(typeCode(b.accType))}</option>`).join('')}</select></label>
   <label>Reconcile as of<input type="date" name="to" id="stmtTo" value="${esc(to)}"></label>
   <label class="full">Statement file<input type="file" id="stmtFile" accept=".csv,text/csv,text/plain"></label>
   <label class="full">…or paste rows<textarea name="csvText" id="stmtText" rows="5" placeholder="Date,Narration,Debit,Credit,Balance&#10;05/12/2026,NEFT RENT,,150000,2340000"></textarea></label>
@@ -1086,14 +1144,15 @@ function recDlg(key,date,logId,presetBank){
   <div class="form" style="margin-top:14px">
   <label class="full">Bank account<span class="req">*</span>${bankSelect('recBank',v.bankId||v.bank,{required:true,empty:'Select bank account'})}</label>
   <div><div class="minilbl">Date<span class="req">*</span></div><div class="seg"><button type="button" class="segb${isToday?' on':''}" data-a="recday" data-k="today">Today</button><button type="button" class="segb${isToday?'':' on'}" data-a="recday" data-k="other">Other</button></div><input type="date" name="date" id="recDate" value="${esc(v.date||today)}" required></div>
-  <label>Mode<select name="mode" id="recMode"><option value="">— Mode —</option>${MODE_OPTS(mode)}</select></label>
-  <label id="recChequeWrap"${chequeMode(mode)?'':' class="hide"'}>Cheque no.<input name="cheque" id="recCheque" value="${esc(chequeVal)}" list="cheqNos" inputmode="numeric" autocomplete="off" data-own="${esc(ownCheque)}"><span class="fieldhint" id="recChequeHint"></span></label>
+  <label><span id="recModeLbl">${dir==='in'?'Received by':'Payment mode'}</span><select name="mode" id="recMode"><option value="">— Mode —</option>${MODE_OPTS(mode)}</select></label>
+  <label id="recChequeWrap"${chequeMode(mode)?'':' class="hide"'}><span id="recChequeLbl">${dir==='in'?'Instrument / cheque no.':'Cheque no.'}</span><span class="req${chequeMode(mode)&&dir!=='in'?'':' hide'}" id="recChequeReq">*</span><input name="cheque" id="recCheque" value="${esc(chequeVal)}" list="cheqNos" inputmode="numeric" autocomplete="off" data-own="${esc(ownCheque)}"><span class="fieldhint" id="recChequeHint"></span></label>
   <label id="recUtrWrap"${utrMode(mode)?'':' class="hide"'}>UTR<input name="utr" id="recUtr" value="${esc(utrVal)}" autocomplete="off"></label>
   <label>Value ₹<span class="req">*</span><input type="number" step="0.01" name="value" id="recValue" value="${esc(v.amt??'')}" placeholder="0.00" style="text-align:right" required></label>
-  <label class="full">Party name${partySelect('party',oneoff?(v.desc||''):(it?it.party:''),{id:'recParty'})}</label>
+  <label class="full"><span id="recPartyLbl">${dir==='in'?'Received from':'Paid to'}</span>${partySelect('party',oneoff?(v.desc||''):(it?it.party:''),{id:'recParty'})}</label>
   ${oneoff?'<input type="hidden" name="kind" value="paid">':`<label>Status<select name="kind"><option value="paid"${v.kind==='paid'?' selected':''}>Paid / received in full</option><option value="part"${v.kind==='part'?' selected':''}>Part payment</option><option value="skip"${v.kind==='skip'?' selected':''}>Not payable this month</option></select></label>`}
-  <label class="full">Narration <span class="small mute">(as per Tally)</span><input name="narration" id="recNarr" value="${esc(v.narration||'')}" placeholder="e.g. Payment made to Sree Padmavathi Impex towards Aug-26 supply"></label>
-  <label class="full">Remarks<textarea name="rem" rows="2">${esc(v.rem||'')}</textarea></label></div>
+  <label class="full">Narration <span class="req">*</span> <span class="small mute">(as per Tally)</span><input name="narration" id="recNarr" value="${esc(v.narration||'')}" placeholder="e.g. Payment made to Sree Padmavathi Impex towards Aug-26 supply"></label>
+  <label class="full">Remarks<textarea name="rem" rows="2">${esc(v.rem||'')}</textarea></label>
+  <label class="full">Set a reminder <span class="small mute">(optional — a personal to-do on your calendar &amp; the bell)</span><input type="date" name="remindOn" id="recRemind" value="${esc(v.remindOn||'')}"></label></div>
   <div class="recwarn hide" id="recWarn"></div>
   <datalist id="cheqNos"></datalist>`;
   openDlg(body,`${logId?'<button value="del" class="sm" formnovalidate>Delete</button>':''}<span id="recMsg" class="small mute" style="margin-right:auto;align-self:center"></span><button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri" id="recSave">${logId?'Save':'Add entry'}</button>`,async(b,fd)=>{
@@ -1103,13 +1162,17 @@ function recDlg(key,date,logId,presetBank){
     if(!(amt>0)){alertMsg('Enter the value.');return false}
     const party=fd.party||'';
     if(!fd.item&&!party){alertMsg('Choose a party from the Contact Master.');return false}
+    if(!(fd.narration||'').trim()){alertMsg('Enter the narration (as per Tally).');return false}
+    if(dirv==='out'&&chequeMode(m)&&!(fd.cheque||'').trim()){alertMsg('Enter the cheque number for '+m+'.');return false}
     const ref=chequeMode(m)?(fd.cheque||''):utrMode(m)?(fd.utr||''):(fd.utr||fd.cheque||'');
     const bk=bankById(fd.bank)||bankFor(fd.bank);
-    if(chequeMode(m)&&fd.cheque){const no=parseChequeNo(fd.cheque);if(bk&&no!=null){const used=usedChequeNos(bk.id);if(used.has(no)&&!(l&&parseChequeNo(l.ref)===no)){alertMsg('Cheque '+fd.cheque+' is already used on '+bk.bank+'.');return false}}}
+    if(dirv==='out'&&chequeMode(m)&&fd.cheque){const no=parseChequeNo(fd.cheque);if(bk&&no!=null){const used=usedChequeNos(bk.id);if(used.has(no)&&!(l&&parseChequeNo(l.ref)===no)){alertMsg('Cheque '+fd.cheque+' is already used on '+bk.bank+'.');return false}}}
     const d={item:fd.item||'',date:fd.date,per:fd.per||fd.date.slice(0,7),dir:dirv,amt,kind:fd.kind||'paid',mode:m,bank:bk?bk.bank:fd.bank,bankId:bk?bk.id:(l?.bankId||''),ref,party,rem:fd.rem,narration:fd.narration||'',desc:fd.item?(l?.desc||''):party,ts:l?.ts||Date.now(),by:l?.by||S.me||''};
     // Maker-checker: a checker (Admin/Approver) auto-approves; a maker (Uploader) lands it pending.
     d.status=(!APPROVALS||S.canApprove)?'approved':'pending';
     await wr('logs',logId||null,d);
+    // Optional reminder: drop a personal to-do on the chosen date (shows on the calendar + alert bell).
+    if((fd.remindOn||'').trim()&&S.canEdit)await upsertTask({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),owner:S.me,title:'Follow up: '+((fd.narration||'').trim()||party||'entry'),date:fd.remindOn,note:'',done:false,by:S.me||'',ts:Date.now()});
     toast(S.canApprove?'Entry saved.':'Entry saved — sent for approval.');
   },{mid:true});loadParties();cheqSuggestForRec();recValidate();
 }
@@ -1125,6 +1188,11 @@ function recValidate(){
   const cw=$('#recChequeWrap'),uw=$('#recUtrWrap');
   if(cw)cw.classList.toggle('hide',!chequeMode(mode));
   if(uw)uw.classList.toggle('hide',!utrMode(mode));
+  const inDir=dir==='in';
+  const _pl=$('#recPartyLbl');if(_pl)_pl.textContent=inDir?'Received from':'Paid to';
+  const _ml=$('#recModeLbl');if(_ml)_ml.textContent=inDir?'Received by':'Payment mode';
+  const _cl=$('#recChequeLbl');if(_cl)_cl.textContent=inDir?'Instrument / cheque no.':'Cheque no.';
+  const _cr=$('#recChequeReq');if(_cr)_cr.classList.toggle('hide',!(chequeMode(mode)&&!inDir));
   // keep the Today/Other segment in step with the chosen date
   const di=$('#recDate');if(di){const isT=di.value===ymd(T);di.closest('div')?.querySelectorAll('.segb').forEach(x=>x.classList.toggle('on',(x.dataset.k==='today')===isT))}
   // insufficient balance / OD headroom (outgoing only)
@@ -1134,11 +1202,12 @@ function recValidate(){
       if(limit!=null){const headroom=limit+(closing||0);if(val>headroom)warn='Exceeds the OD / CC limit — only '+inr(Math.max(0,headroom))+' of headroom left on '+b.bank+'.';}
       else if(closing!=null&&val>Math.max(0,closing))warn='No OD / CC limit set on '+b.bank+' — balance is '+inr(closing)+', so this would overdraw it.';}
     else if(closing!=null&&val>Math.max(0,closing))warn='Insufficient balance — '+b.bank+' holds '+inr(Math.max(0,closing))+'.';}}
+  if(warn)warn+=' You can still proceed — add it anyway.';
   const warnEl=$('#recWarn');if(warnEl){warnEl.textContent=warn;warnEl.classList.toggle('hide',!warn)}
   // cheque-leaf hint
   const hint=$('#recChequeHint');
   if(hint){hint.textContent='';hint.className='fieldhint';
-    if(chequeMode(mode)){const ce=f.elements.cheque,chq=(ce&&ce.value||'').trim(),b=bankById(bank)||bankFor(bank);
+    if(chequeMode(mode)&&dir!=='in'){const ce=f.elements.cheque,chq=(ce&&ce.value||'').trim(),b=bankById(bank)||bankFor(bank);
       if(chq&&b){const no=parseChequeNo(chq),own=+(ce.dataset.own||NaN);
         if(no==null)hint.textContent='Enter a cheque number.';
         else{const used=usedChequeNos(b.id),inBook=cheqBooks().some(bk=>bk.bankId===b.id&&no>=(+bk.startNo)&&no<=(+bk.startNo+(+bk.leaves||0)-1));
@@ -1146,6 +1215,8 @@ function recValidate(){
           else if(!inBook){hint.textContent='Not in any cheque book for this account.';hint.classList.add('warn');}
           else{hint.textContent='✓ Available leaf.';hint.classList.add('ok');}}}}}
   const miss=[];if(!bank)miss.push('Bank account');if(!(val>0))miss.push('Value');
+  if(!((f.elements.narration&&f.elements.narration.value||'').trim()))miss.push('Narration');
+  if(dir==='out'&&chequeMode(mode)&&!((f.elements.cheque&&f.elements.cheque.value||'').trim()))miss.push('Cheque no.');
   const msg=$('#recMsg');if(msg)msg.textContent=miss.length?'Needs '+miss.join(', '):'';
   save.disabled=miss.length>0;
 }
@@ -1157,7 +1228,7 @@ function bankChequesDlg(bankId){
   const hist=brsEntries(true).filter(e=>bankOf(e)?.id===bankId).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
   const chqRows=chq.length?chq.map(r=>`<tr><td class="num"><b>${esc(r.label)}</b></td><td>${r.l.date?dmy(r.l.date):'—'}</td><td>${esc(cheqParty(r.l))}</td><td class="num">${r.l.amt?inr(r.l.amt):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="mute" style="padding:12px">No cheques issued from this account yet.</td></tr>';
   const histRows=hist.length?hist.map(e=>{const it=S.items[e.item],party=it?.party||e.party||e.desc||'—';return`<tr><td>${e.date?dmy(e.date):'—'}</td><td>${esc(party)}</td><td>${esc(e.ref||e.mode||'—')}</td><td class="num" style="color:var(--in)">${e.dir==='in'?inr(e.amt):''}</td><td class="num">${e.dir==='in'?'':inr(e.amt)}</td></tr>`}).join(''):'<tr><td colspan="5" class="mute" style="padding:12px">No transactions yet.</td></tr>';
-  const body=`<h2>${esc(b.bank)} <span class="small mute num">${esc((b.accNumber||'').slice(-4))}</span></h2>
+  const body=`<h2>${esc(b.bank)} <span class="small mute num">${esc(maskAcc(b.accNumber))}</span></h2>
   <p class="small mute">${esc(b.firm||'')}${b.accType?' · '+esc(b.accType):''} · Cheques issued from this account.</p>
   <div class="scroll"><table class="stack"><thead><tr><th class="num">Cheque no.</th><th>Date</th><th>Party name</th><th class="num">Amount out</th></tr></thead><tbody>${chqRows}</tbody></table></div>
   <button type="button" class="sm" data-a="bankhist" aria-expanded="false" style="margin-top:14px"><span id="bankHistArrow">▸</span> Transaction history (${hist.length})</button>
@@ -1370,6 +1441,8 @@ let rq=0,lastAnim='';function render(){if(rq)return;rq=requestAnimationFrame(()=
   const ae=document.activeElement,aid=ae&&ae.id,pos=ae&&ae.selectionStart;
   const mn=$('#main'),newView=v!==lastAnim;lastAnim=v;
   mn.innerHTML=Object.keys(S.items).length||v==='setup'||v==='brs'||v==='admin'||v==='project'||v==='cheques'?V[v]():`<div class="wrap"><h1>No schedule yet</h1><p class="mute">Add your first recurring payment or receipt to start.</p><button class="pri" data-a="newitem">+ Add entry</button></div>`;
+  // Day panel shares the calendar's height exactly (same line) and scrolls internally — the calendar is never shortened.
+  if(v==='dashboard'||v==='calendar')requestAnimationFrame(()=>{const cc=mn.querySelector('.calcard'),dpp=mn.querySelector('.daypanel');if(cc&&dpp)dpp.style.height=cc.offsetHeight+'px'});
   if(newView)entrance(mn);
   if(aid){const el=wd.querySelector('#'+(window.CSS&&CSS.escape?CSS.escape(aid):aid));if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
   pick($('#main'),false);
@@ -1378,6 +1451,8 @@ dlg.addEventListener('close',()=>render(),sig);
 function route(){S.view=(location.hash||'#dashboard').slice(1);render()}
 window.addEventListener('hashchange',route,sig);
 window.addEventListener('workdesk:sync',()=>syncNow(),sig); // Sync button lives in the myHE topbar now.
+// Amount / number inputs: keep them numeric — browsers let "e", "+", "-" through on type=number, which then reads as blank. Block them.
+wd.addEventListener('keydown',e=>{const t=e.target;if(t&&t.type==='number'&&['e','E','+','-'].includes(e.key))e.preventDefault()},sig);
 wd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;
   if(a==='rev'){S.f.st=''}
   if(a==='mnow'||a==='mtoday'){S.ym=[T.getFullYear(),T.getMonth()];S.sel=T.getDate();render()}
@@ -1387,13 +1462,13 @@ wd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retur
   else if(a==='rec'){e.preventDefault();recDlg(k,b.dataset.d,null,b.dataset.bank)}
   else if(a==='iodir'){e.preventDefault();const f=$('#dlgForm');if(f&&f.elements.dir){f.elements.dir.value=k;$('#recIO')?.querySelectorAll('.iobtn').forEach(x=>x.classList.toggle('on',x.dataset.k===k));recValidate()}}
   else if(a==='recday'){e.preventDefault();const di=$('#recDate');if(di){const fp=di._flatpickr;if(k==='today'){if(fp)fp.setDate(new Date(),true);else di.value=ymd(T)}else if(fp)fp.open();recValidate()}}
+  else if(a==='stmtAddRow'){e.preventDefault();const d=($('#stmtDate')&&$('#stmtDate').value)||ymd(T);const rw=$('#stmtRows');if(rw)rw.insertAdjacentHTML('beforeend',stmtRowHtml(d))}
   else if(a==='bankcheques'){e.preventDefault();bankChequesDlg(k)}
   else if(a==='bankhist'){e.preventDefault();const box=$('#bankHistBox'),ar=$('#bankHistArrow');if(box){const hidden=box.classList.toggle('hide');if(ar)ar.textContent=hidden?'▸':'▾';b.setAttribute('aria-expanded',String(!hidden))}}
   else if(a==='editlog'){e.preventDefault();recDlg(null,null,k)}
   else if(a==='view'){e.preventDefault();const i=k.indexOf(':'),kind=k.slice(0,i),vid=k.slice(i+1);kind==='log'?viewLog(vid):itemDlg(vid,true)}
   else if(a==='newitem')itemDlg(null);else if(a==='edititem'){e.preventDefault();itemDlg(k)}
   else if(a==='fcat'){S.f.cat=k;S.f.detail='';render()}
-  else if(a==='ftype'){S.f.ptype=k;render()}
   else if(a==='delhol')saveSet({holidays:(S.set.holidays||[]).filter(h=>h.date!==k)});
   else if(a==='json')copy(JSON.stringify({items:S.items,logs:S.logs,settings:S.set},null,1),'Backup copied to the clipboard.');
   else if(a==='brssheet'){S.brs.sheet=k;render()}
@@ -1405,6 +1480,7 @@ wd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retur
   else if(a==='editcheqbook'){if(S.isAdmin){e.preventDefault();cheqBookDlg(k)}}
   else if(a==='cheqview'){e.preventDefault();cheqView(k)}
   else if(a==='cheqsort'){const c=S.cheq;if(c.sort===k)c.dir=c.dir==='asc'?'desc':'asc';else{c.sort=k;c.dir=(k==='date'||k==='amt')?'desc':'asc'}render()}
+  else if(a==='cheqtoday'){S.cheq.today=!S.cheq.today;render()}
   else if(a==='recedit'){if(S.canEdit){e.preventDefault();recDlg(null,null,k)}}
   else if(a==='approvedel'){if(!S.isAdmin)return;e.preventDefault();const it=S.items[k];confirmDel('“'+(it?.name||'this entry')+'”',()=>wr('items',k,null))}
   else if(a==='rejectdel'){if(!S.isAdmin)return;const it=S.items[k];if(!it)return;const{_prevStatus,...rest}=it;const hist=[...(it.hist||[]),{at:new Date().toISOString(),by:'Admin',status:_prevStatus||'active'}];wr('items',k,{...rest,status:_prevStatus||'active',hist})}
@@ -1436,7 +1512,11 @@ function printBrs(){
   pg.textContent='@page{size:landscape}';
   document.head.appendChild(pg);
   document.body.classList.add('wd-print-brs');
-  const cleanup=()=>{document.body.classList.remove('wd-print-brs');pg.remove();window.removeEventListener('afterprint',cleanup)};
+  // Browsers print document.title in the page header — swap in the sheet name so it reads e.g. "Day
+  // Bank Statement" instead of "Payment Desk · myHE", then restore it afterwards.
+  const prevTitle=document.title;
+  document.title={all:'All Bank Balances',odca:'OD / CA Balances',day:'Day Bank Statement',periodic:'Periodic Statement'}[S.brs.sheet]||'BRS';
+  const cleanup=()=>{document.body.classList.remove('wd-print-brs');pg.remove();document.title=prevTitle;window.removeEventListener('afterprint',cleanup)};
   window.addEventListener('afterprint',cleanup);
   window.print();
 }
@@ -1464,8 +1544,11 @@ wd.addEventListener('input',e=>{const id=e.target.id,name=e.target.name;
   if(e.target.form&&e.target.form.id==='dlgForm'&&$('#recSave'))recValidate();
   if(e.target.classList&&e.target.classList.contains('stmtInput')){const tr=e.target.closest('tr'),td=tr&&tr.querySelector('.stmtDiff'),cl=e.target.dataset.closing,v=e.target.value.trim();if(td){if(v===''||cl===''){td.innerHTML='<span class="mute">—</span>'}else{td.innerHTML=diffHtml(diffPaise(v,cl))}}}},sig);
 wd.addEventListener('change',e=>{const t=e.target;
-  if(t.classList.contains('monthSel')){const[y,m]=t.value.split('-').map(Number);S.ym=[y,m];S.sel=null;render();return}
+  if(t.classList.contains('monthSel')){const[y,m]=t.value.split('-').map(Number);S.ym=[y,m];S.sel=(y===T.getFullYear()&&m===T.getMonth())?T.getDate():1;render();return}
   if(t.id==='brsBank'){S.brs.bankId=t.value;render();return}
+  if(t.id==='brsType'){S.brs.type=t.value;render();return}
+  if(t.id==='stmtDate'){stmtRebuild();return}
+  if(t.classList.contains('stmtAcctIn')){const row=t.closest('.stmtrow'),fl=row&&row.querySelector('.stmtrow-facts');if(fl)fl.innerHTML=stmtFactsLine(bankById(t.value));return}
   if(t.id==='brsPeriodSel'){S.brs.period=t.value;if(t.value!=='custom'){const[f,to]=periodRange(t.value);S.brs.from=f;S.brs.to=to}render();return}
   if(t.id==='brsFrom'){S.brs.from=t.value;if(S.brs.from>S.brs.to)S.brs.to=S.brs.from;S.brs.period='custom';render();return}
   if(t.id==='brsTo'){S.brs.to=t.value;if(S.brs.to<S.brs.from)S.brs.from=S.brs.to;S.brs.period='custom';render();return}
@@ -1476,7 +1559,7 @@ wd.addEventListener('change',e=>{const t=e.target;
   if(t.form&&t.form.id==='dlgForm'&&$('#recSave')){recValidate()}
   if(t.id==='cheqBankF'){S.cheq.bank=t.value;render();return}
   if(e.target.id==='fcatSel'){S.f.cat=e.target.value;S.f.detail='';render();return}
-  const mm={ffirm:'firm',fdetail:'detail'}[e.target.id];if(mm){S.f[mm]=e.target.value;render()}},sig);
+  const mm={ffirm:'firm',fdetail:'detail',ftype:'ptype'}[e.target.id];if(mm){S.f[mm]=e.target.value;render()}},sig);
 wd.addEventListener('submit',async e=>{const f=e.target;
   if(f.id==='holF'){e.preventDefault();const d=Object.fromEntries(new FormData(f));saveSet({holidays:[...(S.set.holidays||[]).filter(h=>h.date!==d.date),{date:d.date,name:d.name||'Holiday'}]})}
   if(f.id==='setF'){e.preventDefault();const d=Object.fromEntries(new FormData(f));saveSet({sat24:!!d.sat24,buffer:+d.buffer||0,lead:+d.lead||7,odAlert:Math.min(100,Math.max(1,+d.odAlert||85))})}

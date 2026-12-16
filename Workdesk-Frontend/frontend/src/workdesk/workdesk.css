@@ -3,11 +3,13 @@
    red reserved for overdue — the only colour that carries meaning. */
 .wd{
   --bg:#ffffff; --ink:#101418; --mute:#5b6672; --line:#e3e7eb; --soft:#f4f6f8;
-  --y:#18181b;   /* key-figure slab / active tab / today — graphite instead of the old warm yellow */
+  --y:#18181b;   /* key-figure slab / active tab / today */
   --yi:#ffffff;
-  --in:#5c5c62;  /* money in — a mid-grey, distinct from ink but still monochrome */
-  --bad:#c8321f; /* overdue — the one functional colour */
+  --in:#3b82f6;  /* money in / receivable — clean blue (matches the calendar Receivable legend) */
+  --bad:#c8321f; /* overdue — red */
   --ok:#26262b;
+  --accent:#18181b; --accent-ink:#101418; --accent-weak:#f0f0f1; /* monochrome accent — black primary, graphite hover, light-grey active (no purple) */
+  --pos:#1f9d57; --warn:#d0881a; /* positive / attention — KPI status dots */
   background:var(--bg); color:var(--ink);
   font:16px/1.55 Inter,system-ui,sans-serif; overflow-x:clip;
 }
@@ -20,11 +22,11 @@
 .wd .mute{color:var(--mute)}.wd .small{font-size:13px}
 .wd .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wd .shell{display:flex;align-items:stretch;min-height:calc(100vh - 65px)}
-.wd nav.side{position:sticky;top:65px;align-self:flex-start;flex:none;width:220px;height:calc(100vh - 65px);overflow:hidden auto;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;padding:14px 10px;z-index:4;transition:width .26s cubic-bezier(.22,1,.36,1)}
+.wd nav.side{position:sticky;top:65px;align-self:flex-start;flex:none;width:220px;height:calc(100vh - 65px);overflow:hidden auto;background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px;padding:14px 10px;z-index:4;transition:width .32s cubic-bezier(.22,1,.36,1);container-type:inline-size}
 .wd .shell.rz-dragging nav.side{transition:none}
 .wd nav.side a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none;font-weight:600;border-radius:8px;transition:background .12s,color .12s}
 .wd nav.side a:hover{background:var(--soft);color:var(--ink)}
-.wd nav.side a.on{color:var(--ink);background:var(--line);font-weight:700}
+.wd nav.side a.on{color:var(--accent-ink);background:var(--accent-weak);font-weight:700}
 .wd nav.side .navbtn{flex:none;margin-top:8px;display:flex;align-items:center;gap:7px;padding:10px 12px;color:var(--mute);background:none;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:600;cursor:pointer;transition:background .12s,color .12s}
 .wd nav.side .navbtn:hover{background:var(--soft);color:var(--ink)}
 .wd nav.side .navbtn:disabled{opacity:.6;cursor:default}
@@ -32,17 +34,20 @@
 .wd .side-rz::after{content:'';position:absolute;top:64px;bottom:0;left:2px;right:2px;border-radius:2px}
 .wd .side-rz:hover::after{background:var(--line)}
 .wd .main-col{flex:1 1 auto;min-width:0}
-.wd nav.side a{display:flex;align-items:center;gap:11px}
+.wd nav.side a{display:flex;align-items:center;gap:11px;overflow:hidden}
+.wd nav.side a .navlbl{white-space:nowrap;overflow:hidden;max-width:220px;opacity:1;transition:opacity .16s ease,max-width .32s cubic-bezier(.22,1,.36,1)}
 .wd .navico{flex:none;width:18px;height:18px}
 /* Collapse control: a plain icon button pinned to the very bottom of the sidebar, set off by a divider. */
 .wd .sidecoll{margin-top:auto;display:flex;align-items:center;justify-content:center;width:100%;flex:none;padding:14px;color:var(--mute);background:none;border:0;border-top:1px solid var(--line);border-radius:0;cursor:pointer;transition:color .12s}
 .wd .sidecoll:hover{color:var(--ink)}
-/* Collapsed → icon-only rail: labels hidden, each tab a centred 40px rounded button with its own hover, and the content area drops its width cap so wide tables (BRS) actually gain the room. */
-.wd .shell.sidehidden nav.side{width:62px!important;padding:14px 10px;gap:5px}
-.wd .shell.sidehidden nav.side a{width:40px;height:40px;margin:0 auto;justify-content:center;gap:0;padding:0;border-radius:10px}
-.wd .shell.sidehidden .sidecoll{padding:13px 0}
-.wd .shell.sidehidden .navlbl{display:none}
-.wd .shell.sidehidden .wrap{max-width:none}
+/* One continuous control: the drag handle sets the width 1:1 across the whole 64–360px range (no snap,
+   no icon/text/pull steps). The icon-rail look is purely a function of width — a container query fades
+   the labels out as the sidebar narrows, so a single pointer slide carries it from full to rail. */
+@container (max-width:130px){
+  .wd nav.side a,.wd nav.side .navbtn{justify-content:center;padding-left:0;padding-right:0;gap:0}
+  .wd nav.side a .navlbl,.wd nav.side .navbtn .navlbl{max-width:0!important;opacity:0;margin:0}
+  .wd .sidecoll{padding-left:0;padding-right:0}
+}
 .wd th.chqsort{cursor:pointer;user-select:none;white-space:nowrap}
 .wd th.chqsort:hover{color:var(--ink)}
 .wd .sortar{color:var(--ink);font-weight:700}
@@ -50,7 +55,7 @@
   .wd .sidecoll{display:none!important}
   .wd nav.side .navico{display:none}
   .wd .shell.sidehidden nav.side{display:flex;width:100%!important;padding:0 max(3vw,16px)}
-  .wd .shell.sidehidden .navlbl{display:inline}
+  .wd .shell.sidehidden .navlbl{display:inline;max-width:none;opacity:1}
   .wd .shell{flex-direction:column}
   .wd nav.side{position:sticky;top:64px;width:100%!important;height:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:0 max(3vw,16px)}
   .wd nav.side a{padding:14px 14px 12px;border-radius:0;border-left:0;border-bottom:3px solid transparent}
@@ -58,11 +63,28 @@
   .wd .side-rz{display:none}
 }
 .wd .slab{background:var(--y);color:var(--yi);padding:0 .18em;border-radius:4px}
-.wd .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.wd .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:10px 0;box-shadow:0 1px 3px rgba(16,20,24,.06),0 10px 28px rgba(16,20,24,.06)}
 .wd .kpi{background:var(--bg);padding:9px 14px}
 /* Entrance animation now runs in JS via Motion (entrance() in workdesk-app.ts) on view mount only. */
 .wd .kpi b{display:block;font-size:clamp(15px,1.6vw,19px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wd .kpi span{font-size:13px;color:var(--mute)}
+/* Dashboard KPIs: separate rounded cards, each with a colour-coded status dot (WorkDesk-style), rather than the joined strip the BRS view keeps. */
+.wd .kpis.dashkpi{grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;background:none;border:0;border-radius:0;overflow:visible;box-shadow:none;margin:14px 0 20px}
+.wd .dashkpi .kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,20,24,.045)}
+.wd .dashkpi .kpi span{display:flex;align-items:center;gap:7px;font-weight:600}
+.wd .dashkpi .kpi span::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.wd .dashkpi .kpi b{margin-top:9px;font-size:clamp(18px,1.9vw,23px)}
+.wd .dashkpi .k-pay span::before{background:var(--ink)}
+.wd .dashkpi .k-paid span::before{background:var(--pos)}
+.wd .dashkpi .k-recv span::before{background:var(--in)}
+.wd .dashkpi .k-got span::before{background:var(--pos)}
+.wd .dashkpi .k-task span::before{background:var(--warn)}
+/* Dashboard header: hero text on the left, actions (+ Add entry) on the right of the SAME line, so the top row is reclaimed and everything sits higher. */
+.wd .dashhd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin:0 0 2px}
+.wd .dashhd-t{min-width:0;flex:1 1 320px}
+.wd .dashhd-t h1{margin:0 0 4px}
+.wd .dashhd-t p{margin:0}
+.wd .dashhd-act{flex:none;display:flex;gap:8px;align-items:center}
 /* BRS: compact KPI strip; title gone and action buttons live in the table header — so the statement sits high (≈10+ rows at a glance). */
 .wd .brsview .kpi{padding:6px 12px}
 .wd .brsview .kpi b{font-size:clamp(14px,1.4vw,16px)}
@@ -91,19 +113,40 @@
 .wd .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
 @media(max-width:900px){.wd .grid2{grid-template-columns:minmax(0,1fr)}}
 .wd .fig{position:relative;min-height:280px}.wd .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.wd .card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.wd .card{border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(16,20,24,.06),0 10px 28px rgba(16,20,24,.06)}
+/* Section header bar — a card's leading heading becomes a tinted, bordered top strip, giving every section a clear "container" header (matches the pre-bordered padding:0 cards). */
+.wd .card>h2:first-child,.wd .card>h3:first-child{margin:-18px -18px 16px!important;padding:11px 18px;background:var(--soft);border-bottom:1px solid var(--line);border-radius:16px 16px 0 0;font-size:16px;line-height:1.3}
+.wd .calhdr,.wd .daypanel-hd{margin:-18px -18px 16px;padding:12px 16px 12px 18px;background:var(--soft);border-bottom:1px solid var(--line);border-top-left-radius:16px;border-top-right-radius:16px}
+.wd .daypanel-hd h2,.wd .calhdr h2{font-size:16px}
 .wd .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .wd .list{list-style:none;margin:0;padding:0}
 .wd .list li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .wd .list .d{flex:none;width:58px;font-weight:700;font-variant-numeric:tabular-nums}
 .wd .list .t{flex:1}.wd .list .t small{display:block;color:var(--mute);font-size:13px}
+/* Day panel: each item as a compact bordered strip (name + category chip + firm/account on the left, amount + status on the right) — scannable, no wasted vertical space, overdue tinted. */
+.wd .dlist{display:flex;flex-direction:column;gap:8px;min-width:0}
+.wd .dlist li{align-items:flex-start;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.wd .dlist li.rowclick{cursor:pointer;transition:background .12s,border-color .12s,box-shadow .12s}
+.wd .dlist li.rowclick:hover{background:var(--soft);border-color:color-mix(in srgb,var(--ink) 20%,var(--line));box-shadow:0 2px 8px rgba(16,20,24,.06)}
+.wd .dlist .t{min-width:0}
+.wd .dlist .t b{display:block;font-weight:650;line-height:1.3}
+.wd .dlist .t small{margin-top:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--mute);font-size:13px}
+.wd .dlist .num{flex:none;text-align:right;font-weight:650;white-space:nowrap;line-height:1.5}
+.wd .dlist .num.in{color:var(--in)}
+.wd .dlist .num .pill{font-weight:700}
+.wd .dlist .num .sm{margin-top:2px}
+.wd .dlist .asper{font-weight:600;color:var(--mute)}
+.wd .dlist li.od{background:color-mix(in srgb,var(--bad) 7%,var(--bg));border-color:color-mix(in srgb,var(--bad) 22%,var(--line))}
+.wd .dlist li.done{opacity:.6}
+.wd .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:7px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.wd .cicon{width:13px;height:13px;flex:none;opacity:.85}
 .wd .bar{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .wd .bar i{display:block;height:12px;border-radius:3px;background:var(--ink)}
 .wd .bar i.in{background:var(--in)}.wd .bar .tr{background:var(--soft);border-radius:3px}
 .wd .bar.compact{grid-template-columns:1fr auto;padding:3px 0;font-size:13px}
-.wd .grid21{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:20px;align-items:start}
+.wd .grid21{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(300px,0.92fr);gap:22px;align-items:start}
 @media(max-width:900px){.wd .grid21{grid-template-columns:1fr}}
-.wd .daypanel{min-height:440px;max-height:600px;overflow-y:auto;container-type:inline-size}
+.wd .daypanel{min-height:440px;overflow-y:auto;container-type:inline-size}
 /* The day panel's table reflows to the stacked label:value layout once ITS OWN column gets narrow
    (e.g. squeezed beside the calendar), not just when the whole viewport is mobile-width — a container
    query instead of @media(max-width:600px) below, since that only reacts to viewport width. */
@@ -115,25 +158,27 @@
   .wd .daypanel .stack td:empty{display:none}
 }
 .wd select.monthSel{width:auto;min-width:170px;font-weight:700}
-.wd .n7box{padding:16px}
+.wd .n7box{padding:18px}
 .wd .n7scroll{max-height:320px;overflow-y:auto;padding-right:4px}
 .wd button.eye{min-height:auto;padding:2px;border:0;background:none;color:var(--mute);cursor:pointer;vertical-align:middle}
 .wd button.eye:hover{color:var(--ink)}
 .wd .viewg .vr{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .wd .pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .wd .pill.bad{background:var(--bad);color:#fff}.wd .pill.ok{color:var(--ok)}.wd .pill.in{color:var(--in)}
+/* Balances row whose statement vs closing Difference ≠ 0 — flag the whole row red. */
+.wd .brsbal tr.rowbad td{background:#fdecea;color:var(--bad)}
 .wd .pill.part{background:var(--y);color:var(--yi)}.wd .pill.rev{outline:1px dashed var(--mute)}
-.wd button,.wd .btn{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .14s,border-color .14s,box-shadow .14s,color .14s,transform .08s}
-.wd button:hover:not(:disabled):not(.pri):not(.on):not(.eye):not(.linklike):not(.acctbtn):not(.sidecoll){background:var(--soft);border-color:var(--mute)}
-.wd button:active:not(:disabled){transform:translateY(1px)}
+.wd button,.wd .btn{font:inherit;font-size:15px;font-weight:600;min-height:40px;padding:8px 15px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 2px rgba(16,20,24,.045);transition:background .14s,border-color .14s,box-shadow .18s,color .14s,transform .1s}
+.wd button:hover:not(:disabled):not(.pri):not(.on):not(.eye):not(.linklike):not(.acctbtn):not(.sidecoll){background:var(--soft);border-color:var(--mute);box-shadow:0 3px 10px rgba(16,20,24,.08)}
+.wd button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 2px rgba(16,20,24,.05)}
 .wd button:disabled{opacity:.45;cursor:not-allowed}
-.wd button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.wd button.pri:hover:not(:disabled){background:#2a333c;border-color:#2a333c}
+.wd button.pri{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 38%,transparent)}
+.wd button.pri:hover:not(:disabled){background:var(--accent-ink);border-color:var(--accent-ink);box-shadow:0 5px 16px color-mix(in srgb,var(--accent) 44%,transparent)}
 .wd button.sm{min-height:32px;padding:4px 10px;font-size:13px}
-.wd button:focus-visible,.wd input:focus-visible,.wd select:focus-visible,.wd textarea:focus-visible,.wd a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.wd input,.wd select,.wd textarea{font:inherit;font-size:16px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px;width:100%;transition:border-color .14s,box-shadow .14s}
+.wd button:focus-visible,.wd input:focus-visible,.wd select:focus-visible,.wd textarea:focus-visible,.wd a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wd input,.wd select,.wd textarea{font:inherit;font-size:16px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px;width:100%;transition:border-color .14s,box-shadow .14s}
 .wd input:hover,.wd select:hover,.wd textarea:hover{border-color:var(--mute)}
-.wd input:focus,.wd select:focus,.wd textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 11%,transparent)}
+.wd input:focus,.wd select:focus,.wd textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
 .wd #fq{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6672' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:13px center;padding-left:40px}
 .wd select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235b6672' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 .wd #recMode{background-color:var(--soft)}
@@ -141,6 +186,20 @@
 .wd label>input,.wd label>select,.wd label>textarea{margin-top:4px;color:var(--ink)}
 .wd .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .wd .form .full{grid-column:1/-1}
+/* Number (money) inputs: drop the native up/down spinner — we block e/+/- already and these are amounts. */
+.wd input[type=number]{-moz-appearance:textfield}
+.wd input[type=number]::-webkit-outer-spin-button,.wd input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* Statement popup: one editable account+balance row; "+ Add row" appends more for the same day.
+   Picking an account shows its bank · branch · firm · type (from Admin) underneath. */
+.wd .stmtrow{padding:12px 0;border-top:1px solid var(--line)}
+.wd #stmtRows .stmtrow:first-child{border-top:0;padding-top:4px}
+.wd .stmtrow-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:12px;align-items:end}
+.wd .stmtrow .stmtbal{margin:0}
+.wd .stmtrow-facts{margin-top:6px}
+.wd .stmtrow-facts:empty{display:none}
+.wd .stmtlocked{margin:14px 0 0;padding:4px 14px 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--ink) 3%,var(--bg))}
+.wd .stmtlocked .list li{padding:7px 0}
+@media(max-width:560px){.wd .stmtrow-main{grid-template-columns:1fr}}
 /* Read-only "view" form: same boxed fields as an edit dialog, but clearly non-editable. */
 .wd .roform input,.wd .roform textarea{background:var(--soft);color:var(--ink);cursor:default;resize:none}
 .wd table{width:100%;border-collapse:collapse;font-size:13px}
@@ -166,7 +225,7 @@
 .wd tfoot td{font-weight:800;border-top:2px solid var(--ink)}
 /* Calendar — rounded, gapped day tiles (payable red / receivable blue, today pill, selected ring). */
 .wd .calcard{--pay:#e5484d;--rcv:#3b82f6;--selb:#7aa0e6}
-.wd .calhdr{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.wd .calhdr{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .wd .calhdr h2{margin:0}
 .wd .callegend{display:flex;gap:16px;margin-top:7px;font-size:12px;color:var(--mute)}
 .wd .callegend .lg{display:inline-flex;align-items:center;gap:6px}
@@ -179,18 +238,21 @@
 .wd .calnav .calarrow:hover{background:var(--soft)}
 .wd .calnav .caltoday{margin-left:4px;padding:6px 15px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:700;font-size:13px;color:var(--ink);transition:background .12s}
 .wd .calnav .caltoday:hover{background:var(--soft)}
-.wd .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.wd .cal .h{font-size:12px;font-weight:600;color:var(--mute);padding:2px 4px 6px}
-.wd .cal .c{min-height:92px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg);text-align:left;font-size:12px;display:flex;flex-direction:column;gap:4px;align-items:stretch;color:var(--ink);transition:background .12s,border-color .12s,box-shadow .12s}
+/* Month label is a native select styled flat — click it to pick any month/year (±2 yrs); the ‹ › arrows still step one month. */
+.wd .calnav .monthSel{width:auto;min-width:148px;min-height:34px;border:1px solid transparent;background-color:transparent;font-weight:700;font-size:16px;color:var(--ink);text-align:center;text-align-last:center;padding:4px 30px 4px 14px;border-radius:9px;cursor:pointer;transition:background-color .12s,border-color .12s}
+.wd .calnav .monthSel:hover{background-color:var(--soft);border-color:var(--line)}
+.wd .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd .cal .h{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);padding:2px 4px 8px}
+.wd .cal .c{min-height:114px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg);text-align:left;font-size:12px;display:flex;flex-direction:column;gap:5px;align-items:stretch;color:var(--ink);transition:background .12s,border-color .12s,box-shadow .12s}
 .wd .cal .c>*:nth-child(2){margin-top:auto}
-.wd .cal .c:not(.x):hover{background:var(--soft)}
+.wd .cal .c:not(.x):hover{background:var(--soft);border-color:color-mix(in srgb,var(--ink) 22%,var(--line));box-shadow:0 2px 8px rgba(16,20,24,.06)}
 .wd .cal .c.x{background:color-mix(in srgb,var(--soft) 55%,var(--bg));cursor:default}
 .wd .cal .c.x .dn{color:color-mix(in srgb,var(--mute) 60%,var(--bg));font-weight:600}
 .wd .cal .c.hol{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--bg) 6px 12px)}
 .wd .cal .dn{font-weight:700;font-size:14px;align-self:flex-start;line-height:1.5;color:var(--ink)}
 .wd .cal .c.due-out .dn{color:var(--pay)}
 .wd .cal .c.today .dn{background:var(--y);color:var(--yi);border-radius:7px;padding:1px 8px}
-.wd .cal .c.sel{border-color:var(--selb);box-shadow:0 0 0 1px var(--selb)}
+.wd .cal .c.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 32%,transparent)}
 .wd .cal .o{align-self:flex-start;background:color-mix(in srgb,var(--pay) 13%,var(--bg));color:var(--pay);font-weight:600;border-radius:7px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:11px;line-height:1.7}
 .wd .cal .o.od{background:var(--pay);color:#fff}
 .wd .cal .i{align-self:flex-start;background:color-mix(in srgb,var(--rcv) 13%,var(--bg));color:var(--rcv);font-weight:600;border-radius:7px;padding:2px 8px;font-size:11px;line-height:1.7}
@@ -201,14 +263,14 @@
 .wd .cal .tk.done{background:transparent;color:var(--mute);border-color:var(--line);font-weight:600}
 .wd .cal .c:hover .tk{transform:translateY(-1px);box-shadow:0 2px 6px #0003}
 .wd .cal .c:hover .tk.done{box-shadow:none;transform:none}
-.wd .daypanel-hd{margin-bottom:6px}
+.wd .daypanel-hd{position:sticky;top:-18px;z-index:2}
 .wd .daypanel-hd h2{margin:0}
 .wd .daypanel-hd p{margin:2px 0 0}
 .wd .dayempty{display:flex;align-items:center;justify-content:center;text-align:center;min-height:200px}
-@media(max-width:700px){.wd .cal{gap:4px}.wd .cal .c{min-height:70px;padding:5px 6px}.wd .cal .p{display:none}.wd .cal .o,.wd .cal .i{font-size:10px;padding:1px 6px}}
+@media(max-width:700px){.wd .cal{gap:5px}.wd .cal .c{min-height:84px;padding:6px 7px}.wd .cal .p{display:none}.wd .cal .o,.wd .cal .i{font-size:10px;padding:1px 6px}}
 .wd .chips{display:flex;gap:6px;flex-wrap:wrap}
 .wd .chips>button{border-radius:999px}
-.wd .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wd .chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 /* Every popup is the same centred modal — no side drawer. .wide just widens it. */
 .wd dialog{border:0;margin:auto;padding:0;height:auto;max-height:92vh;overflow:auto;width:min(720px,94vw);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px #0007;transform:translateY(14px) scale(.98);transition:transform .22s ease}
 .wd dialog.show{transform:none}
@@ -224,6 +286,8 @@
 .wd .brsbar input[type=date]{padding:4px 8px}
 .wd .brsbar select{padding:4px 30px 4px 10px}
 .wd .brsbar #brsBank{min-width:200px;max-width:300px}
+.wd .brsbar #brsType{min-width:150px;max-width:190px}
+.wd .brsprinthead{display:none}
 .wd .brsbar #brsPeriodSel{min-width:168px;max-width:220px}
 .wd .brsbar input[type=date]{max-width:148px}
 .wd .brsbar .sm{padding:5px 10px}
@@ -275,7 +339,7 @@
 /* Live field validation: red outline + message the moment a touched field is invalid. */
 .wd .inpbad,.wd .inpbad:focus{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 13%,transparent)}
 .wd .autohint{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--bad)}
-.wd .recwarn{margin:12px 0 0;padding:9px 12px;border-radius:9px;background:#fff6e5;border:1px solid #e0a94e;color:#8a5a00;font-size:13px;font-weight:700}
+.wd .recwarn{margin:12px 0 0;padding:9px 12px;border-radius:9px;background:#fdecea;border:1px solid var(--bad);color:var(--bad);font-size:13px;font-weight:700}
 .wd button.linklike{border:0;background:none;padding:0;min-height:auto;color:var(--ink);font:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .wd button.linklike:hover{text-decoration-color:var(--ink)}
 .wd pre,.wd .scroll{overflow-x:auto}
@@ -305,6 +369,11 @@
   /* Centre the sheet on the landscape page and let every column fit — headers wrap, figures don't,
      small type and tight cells so nothing is cut off at the right edge. */
   body.wd-print-brs #brsPrint{position:absolute;left:0;top:0;width:100%;text-align:center}
+  /* Print-only sheet header: generated-on (left), sheet name (centre), date range (right). */
+  body.wd-print-brs #brsPrint .brsprinthead{display:flex!important;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 8px;font-size:11px}
+  body.wd-print-brs #brsPrint .brsprinthead .pht{flex:1;text-align:center;font-weight:800;font-size:14px}
+  body.wd-print-brs #brsPrint .brsprinthead .phl{text-align:left}
+  body.wd-print-brs #brsPrint .brsprinthead .phr{text-align:right}
   body.wd-print-brs #brsPrint table{width:100%;margin:0 auto;font-size:9px;table-layout:auto}
   body.wd-print-brs #brsPrint th,body.wd-print-brs #brsPrint td{border:1px solid #000!important;padding:2px 4px;white-space:normal;text-align:left;vertical-align:top}
   body.wd-print-brs #brsPrint th.num,body.wd-print-brs #brsPrint td.num{text-align:right}
