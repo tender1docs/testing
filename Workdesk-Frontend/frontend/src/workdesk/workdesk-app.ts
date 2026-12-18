@@ -1270,13 +1270,13 @@ const metaFill=(m,i)=>{m=m||{};const r={...m};if(!i)return r;if(REFK[i.cat]&&i.r
 function catFields(cat,m,isNew){
   const p=CATS[cat];if(!p)return'<p class="small mute">No extra details for this category. Pick a listed category to get its questions.</p>';
   return`<h3 style="margin-top:4px">${esc(cat)} details</h3><div class="form">${p.f.map(([k,l,t,x,e])=>{const v=m[k]??'';const n='m_'+k;
-    if(t==='sel')return`<label>${l}<input name="${n}" list="dl_${n}" value="${esc(v)}"></label><datalist id="dl_${n}">${x.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
-    if(t==='yn')return`<label>${l}<select name="${n}"><option value=""></option><option${v==='Yes'?' selected':''}>Yes</option><option${v==='No'?' selected':''}>No</option></select></label>`;
-    if(t==='last4')return`<label>${l}<input name="${n}" value="${esc(v)}" maxlength="4" pattern="(\\d{4}|XX\\d{2})" inputmode="numeric" placeholder="1234"></label>`;
-    if(t==='day')return`<label>${l}<input type="number" min="1" max="31" name="${n}" value="${esc(v)}"></label>`;
-    if(t==='num')return`<label>${l}<input type="number" step="0.01" name="${n}" value="${esc(v)}"></label>`;
-    if(t==='date')return`<label>${l}<input type="date" name="${n}" value="${esc(v)}"></label>`;
-    return`<label>${l}<input name="${n}" value="${esc(v)}"${x?` placeholder="${esc(x)}"`:''}></label>`}).join('')}</div>`;
+    if(t==='sel')return`<label>${l}<span class="req">*</span><input name="${n}" list="dl_${n}" value="${esc(v)}" required></label><datalist id="dl_${n}">${x.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+    if(t==='yn')return`<label>${l}<span class="req">*</span><select name="${n}" required><option value=""></option><option${v==='Yes'?' selected':''}>Yes</option><option${v==='No'?' selected':''}>No</option></select></label>`;
+    if(t==='last4')return`<label>${l}<span class="req">*</span><input name="${n}" value="${esc(v)}" required maxlength="4" pattern="(\\d{4}|XX\\d{2})" inputmode="numeric" placeholder="1234"></label>`;
+    if(t==='day')return`<label>${l}<span class="req">*</span><input type="number" min="1" max="31" name="${n}" value="${esc(v)}" required></label>`;
+    if(t==='num')return`<label>${l}<span class="req">*</span><input type="number" step="0.01" name="${n}" value="${esc(v)}" required></label>`;
+    if(t==='date')return`<label>${l}<span class="req">*</span><input type="date" name="${n}" value="${esc(v)}" required></label>`;
+    return`<label>${l}<span class="req">*</span><input name="${n}" value="${esc(v)}" required${x?` placeholder="${esc(x)}"`:''}></label>`}).join('')}</div>`;
 }
 function applyPreset(cat,force){
   const p=CATS[cat],F=$('#dlgForm');if(!F)return;
@@ -1286,11 +1286,21 @@ function applyPreset(cat,force){
     set('dir',p.dir);set('freq',p.freq||'monthly');set('due',p.due);set('prep',p.prep??'');set('mode',MODES.includes(p.mode)?p.mode:'');set('months',(p.months||[]).join(','));
     if(p.partyDef&&F.elements.party&&!F.elements.party.value){const ps=F.elements.party;if(ps.tagName==='SELECT'&&![...ps.options].some(o=>o.value===p.partyDef))ps.add(new Option(p.partyDef,p.partyDef));set('party',p.partyDef)}
     if(p.var)set('amt','');}
-  syncDlg();
+  syncDlg();autoName();
 }
 function syncDlg(){const F=$('#dlgForm');if(!F||!F.elements.freq)return;const dir=F.elements.dir.value,fq=F.elements.freq.value;
-  const show=(id,on)=>{const e=$('#'+id);if(e)e.classList.toggle('hide',!on)};
-  show('fMonths',fq!=='monthly');show('fAmt',dir!=='task');show('fEst',dir!=='task');show('fBank',dir!=='task');show('fMode',dir!=='task');show('fPrep',dir!=='in')}
+  // Required follows visibility: a hidden required control blocks submit with nothing to focus.
+  const show=(id,on,req)=>{const e=$('#'+id);if(!e)return;e.classList.toggle('hide',!on);
+    if(req!==false)e.querySelectorAll('input,select,textarea').forEach(f=>{f.required=on})};
+  show('fMonths',fq!=='monthly');show('fBank',dir!=='task');show('fMode',dir!=='task');show('fPrep',dir!=='in');
+  // Fixed amount and estimate are the one either/or on the form — checked as a pair on save.
+  show('fAmt',dir!=='task',false);show('fEst',dir!=='task',false)}
+/* The name writes itself from the category answers until the user types their own. */
+function autoName(){const F=$('#dlgForm');if(!F)return;const el=F.elements.name;
+  if(!el||el.dataset.touched==='1')return;
+  const p=CATS[(F.elements.cat&&F.elements.cat.value)||''];if(!p)return;
+  const meta={};for(const f of F.elements)if(f.name&&f.name.slice(0,2)==='m_'&&f.value!=='')meta[f.name.slice(2)]=f.value;
+  try{const n=(p.name(meta)||'').trim();if(n)el.value=n}catch(_){}}
 function itemDlg(id,readOnly){
   const i=id?S.items[id]:{name:'',cat:'',dir:'out',firm:'',bank:'',mode:'',due:5,prep:1,amt:'',est:'',freq:'monthly',months:[],status:'active',notes:'',ref:'',party:''};
   S.dm=metaFill(i.meta,id?i:null);
@@ -1300,16 +1310,16 @@ function itemDlg(id,readOnly){
   <div class="form"><label class="full">Category — pick this first; the questions below change to suit it<select name="cat" id="catSel" required><option value="">— Select category —</option>${[...known,...other].map(c=>`<option value="${esc(c)}"${i.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
   <div id="catBox" class="card" style="margin:14px 0;background:var(--soft);border:0">${i.cat?catFields(i.cat,S.dm):'<p class="small mute">Pick a category to see the questions for it.</p>'}</div>
   <h3>Schedule &amp; payment</h3><div class="form">
-  <label class="full">Name<input name="name" value="${esc(i.name)}" placeholder="Leave blank to build it from the details above"></label>
+  <label class="full">Name<span class="req">*</span><input name="name" id="itemName" value="${esc(i.name)}"${id?' data-touched="1"':''} required placeholder="Written for you from the details above — edit it if you like"></label>
   <label>Type<select name="dir"><option value="out"${i.dir==='out'?' selected':''}>Payment</option><option value="in"${i.dir==='in'?' selected':''}>Receipt</option><option value="task"${i.dir==='task'?' selected':''}>Follow-up task</option></select></label>
-  <label>Firm<input name="firm" list="firms" value="${esc(i.firm)}"></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}${partySelect('party',i.party)}</label>
-  <label id="fBank">Bank account<input name="bank" list="banks" value="${esc(i.bank)}"></label><label id="fMode">Mode<input name="mode" list="modes" value="${esc(i.mode)}"></label>
+  <label>Firm<span class="req">*</span><input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${partySelect('party',i.party,{required:true})}</label>
+  <label id="fBank">Bank account<span class="req">*</span><input name="bank" list="banks" value="${esc(i.bank)}"></label><label id="fMode">Mode<span class="req">*</span><input name="mode" list="modes" value="${esc(i.mode)}"></label>
   <label>Frequency<select name="freq">${[['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']].map(([k,v])=>`<option value="${k}"${i.freq===k?' selected':''}>${v}</option>`).join('')}</select></label>
-  <label id="fMonths">Months (e.g. 3 or 3,6,9,12)<input name="months" value="${esc((i.months||[]).join(','))}"></label>
-  <label>Due day (31 = month end)<input type="number" min="1" max="31" name="due" value="${esc(i.due)}" required></label><label id="fPrep">Prepare on day<input type="number" min="1" max="31" name="prep" value="${esc(i.prep)}"></label>
-  <label id="fAmt">Fixed amount ₹ (blank = as per bill)<input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">Your estimate ₹ (variable bills)<input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
+  <label id="fMonths">Months (e.g. 3 or 3,6,9,12)<span class="req">*</span><input name="months" value="${esc((i.months||[]).join(','))}"></label>
+  <label>Due day (31 = month end)<span class="req">*</span><input type="number" min="1" max="31" name="due" value="${esc(i.due)}" required></label><label id="fPrep">Prepare on day<span class="req">*</span><input type="number" min="1" max="31" name="prep" value="${esc(i.prep)}"></label>
+  <label id="fAmt">Fixed amount ₹<span class="req">*</span> <span class="small mute">(or fill the estimate instead, for an as-per-bill entry)</span><input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">Your estimate ₹ <span class="small mute">(for as-per-bill entries)</span><input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
   ${S.isAdmin?'':'<p class="small mute full">Saving sends this for Admin approval — it will show as Needs review until an Admin confirms it.</p>'}
-  <label class="full">Notes / standing instructions<textarea name="notes" rows="2">${esc(i.notes)}</textarea></label></div>
+  <label class="full">Notes / standing instructions<span class="req">*</span><textarea name="notes" rows="2" required>${esc(i.notes)}</textarea></label></div>
   <datalist id="firms">${firms.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="modes">${MODES.map(x=>`<option value="${x}">`).join('')}</datalist>${banksList()}
   ${id?`${(i.hist&&i.hist.length)?`<h3 style="margin-top:16px">Approval history</h3><ul class="list small">${i.hist.slice().reverse().map(h=>`<li>${esc(new Date(h.at).toLocaleString())} — ${esc(h.by)}: ${h.status==='review'?'sent for approval':h.status==='active'?'approved (Active)':h.status==='delete'?'requested deletion':'set to '+esc(h.status)}</li>`).join('')}</ul>`:''}<h3 style="margin-top:16px">History</h3>${logsFor(id).length?logTable(logsFor(id).slice(0,12).map(l=>[l._id,l])):'<p class="small mute">Nothing recorded yet.</p>'}`:''}`;
   const body=readOnly?`<fieldset disabled style="border:0;padding:0;margin:0">${bodyInner}</fieldset>`:bodyInner;
@@ -1332,6 +1342,7 @@ function itemDlg(id,readOnly){
     const status=S.isAdmin?(i.status||'active'):(APPROVALS?'review':'active');
     const d={name,cat,dir:fd.dir,firm:fd.firm,party:fd.party,bank:fd.bank,mode:fd.mode,ref,freq:fd.freq,months:fd.months.split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12),due:+fd.due,prep:n(fd.prep),amt:n(fd.amt),est:n(fd.est),status,notes:fd.notes,meta,end};
     if(d.freq!=='monthly'&&!d.months.length){alertMsg('Enter the month(s) for a non-monthly entry.');return false}
+    if(d.dir!=='task'&&d.amt==null&&d.est==null){alertMsg('Enter the fixed amount — or, if the bill varies, your estimate.');return false}
     d.var=d.amt==null;
     d.hist=[...(i.hist||[]),{at:new Date().toISOString(),by:S.isAdmin?'Admin':'Uploader',status}];
     await wr('items',id||null,d);
@@ -1530,6 +1541,7 @@ wd.addEventListener('input',e=>{const id=e.target.id,name=e.target.name;
   if(e.target.matches&&e.target.matches('input[inputmode=numeric]')){const a=e.target.value,b=a.replace(/\D/g,'');if(a!==b){const p=Math.max(0,(e.target.selectionStart||a.length)-(a.length-b.length));e.target.value=b;try{e.target.setSelectionRange(p,p)}catch(_){}}}
   if(e.target.form&&e.target.form.id==='dlgForm'){e.target.dataset.touched='1';liveValidate(e.target)}
   if(id==='fq'){S.f.q=e.target.value;render()}
+  if(name&&name.slice(0,2)==='m_')autoName();
   if(id==='catSel'){S.dm={...S.dm};$('#dlgForm').querySelectorAll('[name^=m_]').forEach(x=>{if(x.value)S.dm[x.name.slice(2)]=x.value});applyPreset(e.target.value,true)}
   if(name==='mode')cheqSuggestForRec();
   if(name==='party')suggestTo('partyList',e.target.value);
@@ -1549,7 +1561,8 @@ wd.addEventListener('change',e=>{const t=e.target;
   if(t.id==='stmtFile'){const f=t.files&&t.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const ta=$('#stmtText');if(ta)ta.value=String(rd.result||'');doParseStatement()};rd.readAsText(f);return}
   if(t.id==='recBank'||t.id==='dayBank'){const d=$('#bankDetail');if(d)d.innerHTML=bankDetail(t.value);cheqSuggestForRec();recValidate();return}
   if(t.id==='recMode'){cheqSuggestForRec();recValidate();return}
-  if(t.form&&t.form.id==='dlgForm'&&(t.name==='dir'||t.name==='freq')){syncDlg();return}
+  if(t.form&&t.form.id==='dlgForm'&&(t.name==='dir'||t.name==='freq')){syncDlg();autoName();return}
+  if(t.form&&t.form.id==='dlgForm'&&t.name&&t.name.slice(0,2)==='m_'){autoName();return}
   if(t.form&&t.form.id==='dlgForm'&&$('#recSave')){recValidate()}
   if(t.id==='cheqBankF'){S.cheq.bank=t.value;render();return}
   if(e.target.id==='fcatSel'){S.f.cat=e.target.value;S.f.detail='';render();return}
