@@ -22,11 +22,9 @@ export function mountWorkdesk(host: HTMLElement, store: any, role?: string | nul
   host.innerHTML = `
   <div class="wd">
     <div class="shell">
-      <nav class="side" id="tabs">
+      <nav class="tabs" id="tabs">
         <a href="#dashboard" title="Dashboard"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/></svg><span class="navlbl">Dashboard</span></a><a href="#calendar" title="Calendar"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01"/></svg><span class="navlbl">Calendar</span></a><a href="#brs" title="BRS"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9.5M19 21V9.5M9.5 21v-5h5v5M4 9.5l8-5.5 8 5.5"/></svg><span class="navlbl">BRS</span></a><a href="#schedule" title="Master"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="navlbl">Master</span></a><a href="#cheques" title="Cheque register"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5v19l2.3-1.4 2.3 1.4 2.3-1.4 2.3 1.4 2.3-1.4 2.2 1.4v-19l-2.2 1.4-2.3-1.4-2.3 1.4L12.9 2.5 10.6 3.9 8.3 2.5 6 3.9Z"/><path d="M8 9h8M8 13h8"/></svg><span class="navlbl">Cheque register</span></a><a href="#setup" title="Holidays &amp; settings"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18"/></svg><span class="navlbl">Holidays &amp; settings</span></a>${isAdminRole ? '<a href="#admin" id="navAdmin" title="Admin"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span class="navlbl">Admin</span></a>' : ''}
-        <button type="button" class="sidecoll" id="sideCollapse" aria-label="Toggle menu"><svg class="navico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.2"/><path d="M9 3v18"/></svg></button>
       </nav>
-      <div class="side-rz" id="sideRz"></div>
       <div class="main-col">
         <div id="banner" class="band hide" style="padding-bottom:0"><div class="wrap note" id="bannerTxt"></div></div>
         <main id="main" class="band"><div class="wrap"><p class="mute">Loading your payment schedule…</p></div></main>
@@ -38,31 +36,6 @@ export function mountWorkdesk(host: HTMLElement, store: any, role?: string | nul
   const wd = host.querySelector('.wd') as HTMLElement;
   const ac = new AbortController();
   const sig = { signal: ac.signal } as any;
-
-  // Resizable sidebar: drag the handle to set width, drag past the left (or the button) to collapse it fully. Remembered per browser.
-  const side = wd.querySelector('#tabs') as HTMLElement;
-  const rz = wd.querySelector('#sideRz') as HTMLElement;
-  const shell = wd.querySelector('.shell') as HTMLElement;
-  // One continuous control: SIDE_MIN is the icon rail, SIDE_MAX the widest. The drag handle sets the
-  // width 1:1 across the whole range with no threshold/snap; labels fade by width (CSS container query),
-  // so there are no icon→text→pull steps — just one slide. The button is a shortcut to rail/last-width.
-  const SIDE_MIN = 64, SIDE_MAX = 360;
-  const clampSide = (w: number) => Math.min(SIDE_MAX, Math.max(SIDE_MIN, w));
-  const setSideW = (w: number, save?: boolean) => { const c = clampSide(w); side.style.width = c + 'px'; if (save) localStorage.setItem('wd.sideW', String(Math.round(c))); };
-  setSideW(+localStorage.getItem('wd.sideW')! || 200);
-  (wd.querySelector('#sideCollapse') as HTMLElement).addEventListener('click', () => {
-    const cur = parseInt(side.style.width) || 200;
-    if (cur > 110) { localStorage.setItem('wd.sideWexp', String(cur)); setSideW(SIDE_MIN, true); }
-    else setSideW(+localStorage.getItem('wd.sideWexp')! || 200, true);
-  }, sig);
-  let sideDrag = false;
-  const endDrag = () => { sideDrag = false; shell.classList.remove('rz-dragging'); document.body.style.cursor = ''; };
-  rz.addEventListener('mousedown', (e) => { sideDrag = true; e.preventDefault(); shell.classList.add('rz-dragging'); document.body.style.cursor = 'col-resize'; }, sig);
-  window.addEventListener('mousemove', (e: MouseEvent) => {
-    if (!sideDrag) return;
-    setSideW(e.clientX - wd.getBoundingClientRect().left);                                            // continuous 1:1, clamped to the rail..max range
-  }, sig);
-  window.addEventListener('mouseup', () => { if (!sideDrag) return; setSideW(parseInt(side.style.width), true); endDrag(); }, sig);
 
   // Mobile stacked-table labels (from the source of truth), scoped to this container.
   const mo = new MutationObserver(() => {
@@ -368,7 +341,7 @@ V.dashboard=()=>{
   <div class="card" style="margin:0 0 20px"><h2 style="margin:0 0 6px">Spend by category</h2><p class="small mute" style="margin:0 0 8px">Share of this month's scheduled payments. Variable bills count at their estimate.</p>${pie(cats)}</div>
   <div class="grid2">
    <div class="dashleft"><div class="card insbox"><h2 style="margin:0 0 6px">Insights</h2><ul class="list ins">${insights(O,out,inn).map(t=>`<li>${t}</li>`).join('')}</ul></div>
-   ${(()=>{const ot=openTasks();return`<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My tasks</h2>${S.canEdit?'<button class="sm" data-a="tasknew">+ Add</button>':''}</div>${ot.length?`<ul class="list" style="margin-top:8px">${ot.slice(0,7).map(t=>`<li><span class="t">${t.date<ymd(T)?'<span class="pill bad">Overdue</span> ':t.date===ymd(T)?'<span class="pill">Today</span> ':''}${esc(t.title)}<small>${dd(pd(t.date))}</small></span>${S.canEdit?`<button class="sm" data-a="taskdone" data-k="${t.id}">Done</button>`:''}</li>`).join('')}</ul>${ot.length>7?`<p class="small mute">+${ot.length-7} more</p>`:''}`:'<p class="mute small" style="margin-top:8px">No open tasks. Add one to get a reminder on the bell.</p>'}</div>`})()}
+   ${(()=>{const ot=openTasks();return`<div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My tasks</h2>${S.canEdit?'<button class="sm" data-a="tasknew">+ Add</button>':''}</div>${ot.length?`<ul class="list" style="margin-top:8px">${ot.slice(0,7).map(t=>`<li><span class="t">${t.date<ymd(T)?'<span class="pill bad">Overdue</span> ':t.date===ymd(T)?'<span class="pill">Today</span> ':''}${esc(t.title)}<small>${dd(pd(t.date))}</small></span>${S.canEdit?`<button class="sm" data-a="tasksnooze" data-k="${t.id}" title="Push this reminder on by a week">Snooze 1w</button> <button class="sm" data-a="taskdone" data-k="${t.id}">Done</button>`:''}</li>`).join('')}</ul>${ot.length>7?`<p class="small mute">+${ot.length-7} more</p>`:''}`:'<p class="mute small" style="margin-top:8px">No open tasks. Add one to get a reminder on the bell.</p>'}</div>`})()}
    ${(()=>{const hs=(S.set.holidays||[]).filter(h=>h.date>=ymd(T)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);return hs.length?`<div class="card" style="margin-top:16px"><h2 style="margin:0 0 8px">Upcoming holidays</h2><ul class="list">${hs.map(h=>`<li><span class="d" style="width:auto">${dd(pd(h.date))}</span><span class="t">${esc(h.name||'Holiday')}</span></li>`).join('')}</ul></div>`:''})()}
    </div>
    <div>
@@ -1126,7 +1099,10 @@ function recDlg(key,date,logId,presetBank){
   const oneoff=!o&&!(l&&l.item);
   const sel=l?l.item||'':o?o.id:'';
   const v=l||{date:date||ymd(T),dir:it?.dir==='in'?'in':'out',amt:o?Math.round(o.left*100)/100||'':'',mode:MODES.includes(it?.mode)?it.mode:'',bank:it?.bank||presetBank||'',kind:'paid',per:o?.per||per(...S.ym)};
-  const dir=v.dir==='in'?'in':'out';
+  // A new one-off entry starts with NEITHER direction chosen: the user says in or out first, and
+  // nothing can be saved until they do. Recording against a scheduled occurrence (or editing a log)
+  // keeps the direction the item already fixes.
+  const dir=(logId||it)?(v.dir==='in'?'in':'out'):'';
   const mode=MODES.includes(v.mode)?v.mode:'';
   const today=ymd(T),isToday=(v.date||today)===today;
   const ownCheque=l&&parseChequeNo(l.ref)!=null?parseChequeNo(l.ref):'';
@@ -1137,6 +1113,7 @@ function recDlg(key,date,logId,presetBank){
   <input type="hidden" name="dir" id="recDir" value="${dir}">
   <input type="hidden" name="item" value="${esc(sel)}">
   <input type="hidden" name="per" value="${esc(v.per||'')}">
+  ${dir?'':'<p class="small mute" id="recIOHint" style="margin:0 0 7px">Start here — is this money coming <b>in</b> or going <b>out</b>?</p>'}
   <div class="iodir" id="recIO">
     <button type="button" class="iobtn${dir==='in'?' on':''}" data-a="iodir" data-k="in"><svg class="ioico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg><span class="iolab"><b>In</b><span>Money received</span></span></button>
     <button type="button" class="iobtn${dir==='out'?' on':''}" data-a="iodir" data-k="out"><svg class="ioico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg><span class="iolab"><b>Out</b><span>Money paid</span></span></button>
@@ -1144,26 +1121,32 @@ function recDlg(key,date,logId,presetBank){
   <div class="form" style="margin-top:14px">
   <label class="full">Bank account<span class="req">*</span>${bankSelect('recBank',v.bankId||v.bank,{required:true,empty:'Select bank account'})}</label>
   <div><div class="minilbl">Date<span class="req">*</span></div><div class="seg"><button type="button" class="segb${isToday?' on':''}" data-a="recday" data-k="today">Today</button><button type="button" class="segb${isToday?'':' on'}" data-a="recday" data-k="other">Other</button></div><input type="date" name="date" id="recDate" value="${esc(v.date||today)}" required></div>
-  <label><span id="recModeLbl">${dir==='in'?'Received by':'Payment mode'}</span><select name="mode" id="recMode"><option value="">— Mode —</option>${MODE_OPTS(mode)}</select></label>
-  <label id="recChequeWrap"${chequeMode(mode)?'':' class="hide"'}><span id="recChequeLbl">${dir==='in'?'Instrument / cheque no.':'Cheque no.'}</span><span class="req${chequeMode(mode)&&dir!=='in'?'':' hide'}" id="recChequeReq">*</span><input name="cheque" id="recCheque" value="${esc(chequeVal)}" list="cheqNos" inputmode="numeric" autocomplete="off" data-own="${esc(ownCheque)}"><span class="fieldhint" id="recChequeHint"></span></label>
-  <label id="recUtrWrap"${utrMode(mode)?'':' class="hide"'}>UTR<input name="utr" id="recUtr" value="${esc(utrVal)}" autocomplete="off"></label>
+  <label><span id="recModeLbl">${dir==='in'?'Received by':dir==='out'?'Payment mode':'Mode'}</span><span class="req">*</span><select name="mode" id="recMode"><option value="">— Mode —</option>${MODE_OPTS(mode)}</select></label>
+  <label id="recChequeWrap"${chequeMode(mode)?'':' class="hide"'}><span id="recChequeLbl">${dir==='in'?'Instrument / cheque no.':'Cheque no.'}</span><span class="req${chequeMode(mode)?'':' hide'}" id="recChequeReq">*</span><input name="cheque" id="recCheque" value="${esc(chequeVal)}" list="cheqNos" inputmode="numeric" autocomplete="off" data-own="${esc(ownCheque)}"><span class="fieldhint" id="recChequeHint"></span></label>
+  <label id="recUtrWrap"${utrMode(mode)?'':' class="hide"'}>UTR<span class="req">*</span><input name="utr" id="recUtr" value="${esc(utrVal)}" autocomplete="off"></label>
   <label>Value ₹<span class="req">*</span><input type="number" step="0.01" name="value" id="recValue" value="${esc(v.amt??'')}" placeholder="0.00" style="text-align:right" required></label>
-  <label class="full"><span id="recPartyLbl">${dir==='in'?'Received from':'Paid to'}</span>${partySelect('party',oneoff?(v.desc||''):(it?it.party:''),{id:'recParty'})}</label>
+  <label class="full"><span id="recPartyLbl">${dir==='in'?'Received from':dir==='out'?'Paid to':'Party'}</span><span class="req">*</span>${partySelect('party',oneoff?(v.desc||''):(it?it.party:''),{id:'recParty'})}</label>
   ${oneoff?'<input type="hidden" name="kind" value="paid">':`<label>Status<select name="kind"><option value="paid"${v.kind==='paid'?' selected':''}>Paid / received in full</option><option value="part"${v.kind==='part'?' selected':''}>Part payment</option><option value="skip"${v.kind==='skip'?' selected':''}>Not payable this month</option></select></label>`}
   <label class="full">Narration <span class="req">*</span> <span class="small mute">(as per Tally)</span><input name="narration" id="recNarr" value="${esc(v.narration||'')}" placeholder="e.g. Payment made to Sree Padmavathi Impex towards Aug-26 supply"></label>
-  <label class="full">Remarks<textarea name="rem" rows="2">${esc(v.rem||'')}</textarea></label>
-  <label class="full">Set a reminder <span class="small mute">(optional — a personal to-do on your calendar &amp; the bell)</span><input type="date" name="remindOn" id="recRemind" value="${esc(v.remindOn||'')}"></label></div>
+  <label class="full">Remarks<span class="req">*</span><textarea name="rem" rows="2">${esc(v.rem||'')}</textarea></label>
+  <label class="full remfield">Set a reminder<span class="req">*</span> <span class="small mute">(a personal to-do on your calendar &amp; the bell)</span><input type="date" name="remindOn" id="recRemind" value="${esc(v.remindOn||'')}">
+  <span class="seg remext"><button type="button" class="segb" data-a="remext" data-k="d1">+1 day</button><button type="button" class="segb" data-a="remext" data-k="d7">+1 week</button><button type="button" class="segb" data-a="remext" data-k="m1">+1 month</button></span></label></div>
   <div class="recwarn hide" id="recWarn"></div>
   <datalist id="cheqNos"></datalist>`;
   openDlg(body,`${logId?'<button value="del" class="sm" formnovalidate>Delete</button>':''}<span id="recMsg" class="small mute" style="margin-right:auto;align-self:center"></span><button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri" id="recSave">${logId?'Save':'Add entry'}</button>`,async(b,fd)=>{
     if(b==='del'){return confirmDel('this entry',()=>wr('logs',logId,null))}
-    const dirv=fd.dir==='in'?'in':'out',amt=+fd.value||0,m=fd.mode||'';
+    if(fd.dir!=='in'&&fd.dir!=='out'){alertMsg('Choose In or Out first.');return false}
+    const dirv=fd.dir,amt=+fd.value||0,m=fd.mode||'';
     if(!fd.bank){alertMsg('Choose the bank account.');return false}
     if(!(amt>0)){alertMsg('Enter the value.');return false}
+    if(!m){alertMsg(dirv==='in'?'Choose how it was received.':'Choose the payment mode.');return false}
     const party=fd.party||'';
-    if(!fd.item&&!party){alertMsg('Choose a party from the Contact Master.');return false}
+    if(!party){alertMsg('Choose a party from the Contact Master.');return false}
     if(!(fd.narration||'').trim()){alertMsg('Enter the narration (as per Tally).');return false}
-    if(dirv==='out'&&chequeMode(m)&&!(fd.cheque||'').trim()){alertMsg('Enter the cheque number for '+m+'.');return false}
+    if(!(fd.rem||'').trim()){alertMsg('Enter the remarks.');return false}
+    if(!(fd.remindOn||'').trim()){alertMsg('Set a reminder date.');return false}
+    if(chequeMode(m)&&!(fd.cheque||'').trim()){alertMsg('Enter the cheque number for '+m+'.');return false}
+    if(utrMode(m)&&!(fd.utr||'').trim()){alertMsg('Enter the UTR for '+m+'.');return false}
     const ref=chequeMode(m)?(fd.cheque||''):utrMode(m)?(fd.utr||''):(fd.utr||fd.cheque||'');
     const bk=bankById(fd.bank)||bankFor(fd.bank);
     if(dirv==='out'&&chequeMode(m)&&fd.cheque){const no=parseChequeNo(fd.cheque);if(bk&&no!=null){const used=usedChequeNos(bk.id);if(used.has(no)&&!(l&&parseChequeNo(l.ref)===no)){alertMsg('Cheque '+fd.cheque+' is already used on '+bk.bank+'.');return false}}}
@@ -1181,7 +1164,7 @@ function recDlg(key,date,logId,presetBank){
  * balance or OD-limit warning for outgoing money. */
 function recValidate(){
   const f=$('#dlgForm'),save=$('#recSave');if(!f||!save)return;
-  const dir=(f.elements.dir&&f.elements.dir.value)||'out';
+  const dir=(f.elements.dir&&f.elements.dir.value)||'';
   const bank=(f.elements.bank&&f.elements.bank.value)||'';
   const mode=(f.elements.mode&&f.elements.mode.value)||'';
   const val=+((f.elements.value&&f.elements.value.value)||0);
@@ -1189,10 +1172,11 @@ function recValidate(){
   if(cw)cw.classList.toggle('hide',!chequeMode(mode));
   if(uw)uw.classList.toggle('hide',!utrMode(mode));
   const inDir=dir==='in';
-  const _pl=$('#recPartyLbl');if(_pl)_pl.textContent=inDir?'Received from':'Paid to';
-  const _ml=$('#recModeLbl');if(_ml)_ml.textContent=inDir?'Received by':'Payment mode';
+  const _pl=$('#recPartyLbl');if(_pl)_pl.textContent=inDir?'Received from':dir==='out'?'Paid to':'Party';
+  const _ml=$('#recModeLbl');if(_ml)_ml.textContent=inDir?'Received by':dir==='out'?'Payment mode':'Mode';
   const _cl=$('#recChequeLbl');if(_cl)_cl.textContent=inDir?'Instrument / cheque no.':'Cheque no.';
-  const _cr=$('#recChequeReq');if(_cr)_cr.classList.toggle('hide',!(chequeMode(mode)&&!inDir));
+  const _cr=$('#recChequeReq');if(_cr)_cr.classList.toggle('hide',!chequeMode(mode));
+  const _hint=$('#recIOHint');if(_hint)_hint.classList.toggle('hide',!!dir);
   // keep the Today/Other segment in step with the chosen date
   const di=$('#recDate');if(di){const isT=di.value===ymd(T);di.closest('div')?.querySelectorAll('.segb').forEach(x=>x.classList.toggle('on',(x.dataset.k==='today')===isT))}
   // insufficient balance / OD headroom (outgoing only)
@@ -1214,9 +1198,17 @@ function recValidate(){
           if(used.has(no)&&no!==own){hint.textContent='⚠ Already used on this account.';hint.classList.add('bad');}
           else if(!inBook){hint.textContent='Not in any cheque book for this account.';hint.classList.add('warn');}
           else{hint.textContent='✓ Available leaf.';hint.classList.add('ok');}}}}}
-  const miss=[];if(!bank)miss.push('Bank account');if(!(val>0))miss.push('Value');
-  if(!((f.elements.narration&&f.elements.narration.value||'').trim()))miss.push('Narration');
-  if(dir==='out'&&chequeMode(mode)&&!((f.elements.cheque&&f.elements.cheque.value||'').trim()))miss.push('Cheque no.');
+  // Every field counts: the desk wants a complete record, so Save stays off until nothing is missing.
+  const val_=n=>((f.elements[n]&&f.elements[n].value)||'').trim();
+  const miss=[];if(!dir)miss.push('In or Out');
+  if(!bank)miss.push('Bank account');if(!(val>0))miss.push('Value');
+  if(!mode)miss.push(inDir?'Received by':'Mode');
+  if(!val_('party'))miss.push('Party');
+  if(!val_('narration'))miss.push('Narration');
+  if(!val_('rem'))miss.push('Remarks');
+  if(!val_('remindOn'))miss.push('Reminder date');
+  if(chequeMode(mode)&&!val_('cheque'))miss.push('Cheque no.');
+  if(utrMode(mode)&&!val_('utr'))miss.push('UTR');
   const msg=$('#recMsg');if(msg)msg.textContent=miss.length?'Needs '+miss.join(', '):'';
   save.disabled=miss.length>0;
 }
@@ -1426,7 +1418,7 @@ let booted=false;
 function entrance(mn:any){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const done=(els:any,props:any,c:any)=>{if(c&&c.finished)c.finished.then(()=>els.forEach((el:any)=>props.forEach((p:any)=>el.style[p]='')),()=>{})};
-  if(!booted){booted=true;const navs=[...wd.querySelectorAll('#tabs a')];if(navs.length)done(navs,['opacity','transform'],animate(navs,{opacity:[0,1],x:[-10,0]},{duration:.32,delay:stagger(.04),ease:[.22,1,.36,1]}))}
+  if(!booted){booted=true;const navs=[...wd.querySelectorAll('#tabs a')];if(navs.length)done(navs,['opacity','transform'],animate(navs,{opacity:[0,1],y:[-6,0]},{duration:.32,delay:stagger(.04),ease:[.22,1,.36,1]}))}
   let hostEl=mn;if(mn.children.length===1&&mn.firstElementChild)hostEl=mn.firstElementChild;
   const blocks=[...hostEl.children];
   const rows=[...mn.querySelectorAll('tbody tr')].slice(0,26);
@@ -1460,6 +1452,8 @@ wd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retur
   else if(a==='mnext'){let[yy,mm]=S.ym;if(++mm>11){mm=0;yy++}S.ym=[yy,mm];render()}
   else if(a==='day'){S.sel=+k;render();setTimeout(()=>$('#dayPanel')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
   else if(a==='rec'){e.preventDefault();recDlg(k,b.dataset.d,null,b.dataset.bank)}
+  else if(a==='remext'){e.preventDefault();const el=$('#recRemind');if(el){const d=el.value?pd(el.value):new Date(T.getTime());if(k==='m1')d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+(k==='d7'?7:1));const v=ymd(d);if(el._flatpickr)el._flatpickr.setDate(v,true);else el.value=v;recValidate()}}
+  else if(a==='tasksnooze'){const list=[...(S.set.tasks||[])],t=list.find(x=>x.id===k);if(t&&t.owner===S.me&&S.canEdit){const d=pd(t.date);d.setDate(d.getDate()+7);t.date=ymd(d);saveTasks(list);toast('Reminder moved to '+dd(d)+'.')}}
   else if(a==='iodir'){e.preventDefault();const f=$('#dlgForm');if(f&&f.elements.dir){f.elements.dir.value=k;$('#recIO')?.querySelectorAll('.iobtn').forEach(x=>x.classList.toggle('on',x.dataset.k===k));recValidate()}}
   else if(a==='recday'){e.preventDefault();const di=$('#recDate');if(di){const fp=di._flatpickr;if(k==='today'){if(fp)fp.setDate(new Date(),true);else di.value=ymd(T)}else if(fp)fp.open();recValidate()}}
   else if(a==='stmtAddRow'){e.preventDefault();const d=($('#stmtDate')&&$('#stmtDate').value)||ymd(T);const rw=$('#stmtRows');if(rw)rw.insertAdjacentHTML('beforeend',stmtRowHtml(d))}
