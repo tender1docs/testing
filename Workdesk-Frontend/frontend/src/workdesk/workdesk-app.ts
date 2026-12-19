@@ -1098,7 +1098,10 @@ $('#dlgX').addEventListener('click',()=>dlg.close(),sig);
 dlg.addEventListener('cancel',e=>e.preventDefault(),sig);
 // Lock the page behind the drawer/modal so the background can't scroll while it's open.
 dlg.addEventListener('close',()=>{dlg.classList.remove('show');document.documentElement.style.overflow='';document.body.style.overflow=''},sig);
-function openDlg(body,ft,save,opts){$('#dlgBody').innerHTML=body;$('#dlgFt').innerHTML=ft;pick($('#dlgBody'),true);$('#dlgErr').classList.add('hide');onSave=save;dlg.classList.toggle('mid',!!(opts&&opts.mid));dlg.classList.toggle('wide',!!(opts&&opts.wide));if(!dlg.open){document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';dlg.showModal();requestAnimationFrame(()=>dlg.classList.add('show'))}}
+function openDlg(body,ft,save,opts){$('#dlgBody').innerHTML=body;$('#dlgFt').innerHTML=ft;pick($('#dlgBody'),true);$('#dlgErr').classList.add('hide');onSave=save;dlg.classList.toggle('mid',!!(opts&&opts.mid));dlg.classList.toggle('wide',!!(opts&&opts.wide));if(!dlg.open){document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';dlg.showModal();requestAnimationFrame(()=>dlg.classList.add('show'))}
+  // The <dialog> is reused, so without this it reopens wherever the last one was scrolled to —
+  // which put a fresh entry form part-way down, at "Schedule & payment" instead of the category.
+  dlg.scrollTop=0;requestAnimationFrame(()=>{dlg.scrollTop=0});}
 /* In-dialog red error line (the app banner sits behind the modal backdrop, so it was invisible
  * while a dialog was open). */
 function dlgErr(t){const e=$('#dlgErr');if(!e)return;e.textContent=t;e.classList.remove('hide')}
@@ -1107,6 +1110,17 @@ function dlgErr(t){const e=$('#dlgErr');if(!e)return;e.textContent=t;e.classList
 let toastT;function toast(msg){const el=$('#wdToast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3500);notify(msg,'ok')}
 /* Push an alert to the top-bar bell (lives in the React shell, left of the user icon). Fire-and-forget. */
 function notify(msg,kind){try{window.dispatchEvent(new CustomEvent('workdesk:alert',{detail:{msg,kind:kind||'info',at:Date.now(),by:S.me||''}}))}catch(e){}}
+/* Enter must never throw the form away. Implicit submission picks the form's first submit button,
+ * which here is Cancel (or Delete on an edit), so Enter was closing the dialog. Route it to the
+ * primary action instead; textareas, buttons and the date picker keep their own Enter. */
+$('#dlgForm').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.metaKey)return;
+  const t=e.target;if(!t||!t.tagName)return;
+  if(t.tagName==='TEXTAREA'||t.tagName==='BUTTON'||t.tagName==='A')return;
+  if(t.classList&&t.classList.contains('fpalt'))return;
+  e.preventDefault();
+  const go=$('#dlgFt button.pri');if(go)go.click();
+},sig);
 $('#dlgForm').addEventListener('submit',async e=>{const v=e.submitter&&e.submitter.value;if(v==='cancel'||!onSave)return;e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));const ok=await onSave(v,fd);if(ok!==false)dlg.close()},sig);
 /* The one entry dialog, shared by the Dashboard, BRS and the per-item Record buttons. Ported to the
  * old WorkDesk's "Payment — in or out" shape: direction first, then fields that change with the mode
