@@ -269,6 +269,9 @@
 .wd .brsbar .sm{padding:5px 10px}
 .wd dialog::backdrop{background:#10141899}
 .wd dialog .in{padding:20px}
+/* The only way out of a dialog besides Cancel — pinned top-right while the body scrolls. */
+.wd dialog #dlgX{position:sticky;top:10px;float:right;z-index:3;margin:10px 14px 0 0;width:32px;height:32px;padding:0;font-size:21px;line-height:1;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--mute);cursor:pointer}
+.wd dialog #dlgX:hover{color:var(--ink);background:var(--soft)}
 .wd dialog .ft{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
 /* In-dialog validation error (the app banner is hidden behind the modal backdrop). */
 .wd .dlgerr{margin:0 20px;padding:9px 12px;border-radius:9px;background:#fdecea;border:1px solid var(--bad);color:var(--bad);font-size:13px;font-weight:600}

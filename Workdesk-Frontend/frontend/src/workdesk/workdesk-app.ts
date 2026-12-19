@@ -30,7 +30,7 @@ export function mountWorkdesk(host: HTMLElement, store: any, role?: string | nul
         <main id="main" class="band"><div class="wrap"><p class="mute">Loading your payment schedule…</p></div></main>
       </div>
     </div>
-    <dialog id="dlg"><form method="dialog" id="dlgForm"><div class="in" id="dlgBody"></div><div id="dlgErr" class="dlgerr hide"></div><div class="ft" id="dlgFt"></div></form></dialog>
+    <dialog id="dlg"><form method="dialog" id="dlgForm"><button type="button" id="dlgX" aria-label="Close" title="Close">&times;</button><div class="in" id="dlgBody"></div><div id="dlgErr" class="dlgerr hide"></div><div class="ft" id="dlgFt"></div></form></dialog>
     <div id="wdToast" class="wdtoast" role="status" aria-live="polite"></div>
   </div>`;
   const wd = host.querySelector('.wd') as HTMLElement;
@@ -810,6 +810,22 @@ const MODE_FIX={Cheque:'NEFT',SI:'Autodebit'};
 const normItemModes=items=>{for(const k in items){const m=items[k]&&items[k].mode;if(m&&MODE_FIX[m])items[k].mode=MODE_FIX[m]}return items};
 // A party is always picked from the synced Contact Master — never typed/created here. Keeps the current
 // value selectable (for legacy entries) and is filled with the full list by loadParties() after mount.
+/* Some categories name a BANK, not a contact — a card issuer. Those get the registered-bank
+ * datalist instead of the Contact Master picker (loadParties only fills select.partySel). */
+function partyControl(cat,val,opts){
+  const p=CATS[cat];
+  if(p&&p.partyList==='banks')return`<input name="party" list="banks" value="${esc(val||'')}"${opts&&opts.required?' required':''} placeholder="ICICI, HDFC, SBI, Amex">`;
+  return partySelect('party',val,opts);
+}
+/* A category with lockDir can only go one way — a credit-card bill is always a Payment, never a
+ * Receipt or a follow-up. The other options are disabled, not hidden, so it still reads as a
+ * choice already made for you. */
+function lockDir(F,p){
+  const sel=F.elements.dir;if(!sel)return;
+  const fixed=p&&p.lockDir?p.dir:'';
+  [...sel.options].forEach(o=>{o.disabled=!!fixed&&o.value!==fixed});
+  if(fixed)sel.value=fixed;
+}
 function partySelect(name,val,opts){opts=opts||{};const v=val||'';return`<select name="${name}" class="partySel"${opts.id?` id="${opts.id}"`:''}${opts.required?' required':''} data-sel="${esc(v)}"><option value="">— Select party —</option>${v?`<option value="${esc(v)}" selected>${esc(v)}</option>`:''}</select>`}
 const isChequeMode=m=>/che?que|chq|neft|rtgs/i.test(m||'');
 const cheqLabel=(book,no)=>((book&&book.prefix)||'')+no;
@@ -1075,7 +1091,11 @@ function importDlg(presetTo){
 /* ---------- dialogs ---------- */
 const dlg=$('#dlg');let onSave=null;
 dlg.addEventListener('close',()=>dlg.classList.remove('show'),sig);
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()},sig);
+/* Only the x (and the footer's Cancel) closes a dialog. A backdrop click used to close it — and the
+ * end of a text drag that started inside a field lands on the backdrop as a click, so part-filled
+ * forms were being thrown away. Escape is blocked for the same reason. */
+$('#dlgX').addEventListener('click',()=>dlg.close(),sig);
+dlg.addEventListener('cancel',e=>e.preventDefault(),sig);
 // Lock the page behind the drawer/modal so the background can't scroll while it's open.
 dlg.addEventListener('close',()=>{dlg.classList.remove('show');document.documentElement.style.overflow='';document.body.style.overflow=''},sig);
 function openDlg(body,ft,save,opts){$('#dlgBody').innerHTML=body;$('#dlgFt').innerHTML=ft;pick($('#dlgBody'),true);$('#dlgErr').classList.add('hide');onSave=save;dlg.classList.toggle('mid',!!(opts&&opts.mid));dlg.classList.toggle('wide',!!(opts&&opts.wide));if(!dlg.open){document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';dlg.showModal();requestAnimationFrame(()=>dlg.classList.add('show'))}}
@@ -1228,7 +1248,7 @@ function bankChequesDlg(bankId){
   openDlg(body,'<button value="cancel" class="pri">Close</button>',async()=>{},{wide:true});
 }
 const CATS={
- 'Credit Cards':{dir:'out',due:5,prep:1,mode:'Online',var:1,party:'Card issuer (bank)',name:m=>[m.issuer||'Credit Card',m.holder&&'('+m.holder+')',m.last4&&'•••• '+m.last4].filter(Boolean).join(' '),ref:m=>m.last4&&'•••• '+m.last4,
+ 'Credit Cards':{dir:'out',due:5,prep:1,mode:'Online',var:1,party:'Card issuer (bank)',lockDir:1,partyList:'banks',bankOptional:1,name:m=>[m.issuer||'Credit Card',m.holder&&'('+m.holder+')',m.last4&&'•••• '+m.last4].filter(Boolean).join(' '),ref:m=>m.last4&&'•••• '+m.last4,
   f:[['issuer','Issuing bank','text','ICICI, HDFC, SBI, Amex'],['holder','Card holder','text','PSM, SBA, PKR'],['last4','Card last 4 digits','last4'],['stmt','Statement date (day)','day'],['limit','Credit limit ₹','num'],['autodebit','Auto-debit set up?','yn']]},
  'EMI':{dir:'out',due:5,prep:4,mode:'Autodebit',var:0,party:'Lender',name:m=>[m.lender,m.ltype,m.asset&&'– '+m.asset].filter(Boolean).join(' '),ref:m=>m.last4&&'•••• '+m.last4,
   f:[['lender','Lender','text','KVB, ICICI, HDFC'],['ltype','Loan type','sel',['Home Loan','Property Loan','Car Loan','Business Loan','Godown Loan','Personal Loan','Other']],['asset','Property / vehicle financed','text'],['last4','Loan account last 4 digits','last4'],['sanction','Sanctioned amount ₹','num'],['outstanding','Outstanding principal ₹','num'],['rate','Interest rate % p.a.','num'],['start','First EMI date','date'],['end','Last EMI date','date','end']]},
@@ -1282,6 +1302,12 @@ function applyPreset(cat,force){
   const p=CATS[cat],F=$('#dlgForm');if(!F)return;
   $('#catBox').innerHTML=catFields(cat,S.dm||{},force);
   const lab=$('#partyLab');if(lab)lab.firstChild.textContent=p?p.party:'Payee / party';
+  if(lab){const cur=lab.querySelector('[name=party]'),wantBank=!!(p&&p.partyList==='banks');
+    if(cur&&wantBank!==(cur.tagName==='INPUT')){
+      const t=document.createElement('template');t.innerHTML=partyControl(cat,'',{required:true});
+      cur.replaceWith(t.content.firstElementChild);
+      if(!wantBank)loadParties();}}
+  lockDir(F,p);
   if(p&&force){const set=(n,v)=>{const el=F.elements[n];if(el&&v!=null)el.value=v};
     set('dir',p.dir);set('freq',p.freq||'monthly');set('due',p.due);set('prep',p.prep??'');set('mode',MODES.includes(p.mode)?p.mode:'');set('months',(p.months||[]).join(','));
     if(p.partyDef&&F.elements.party&&!F.elements.party.value){const ps=F.elements.party;if(ps.tagName==='SELECT'&&![...ps.options].some(o=>o.value===p.partyDef))ps.add(new Option(p.partyDef,p.partyDef));set('party',p.partyDef)}
@@ -1292,7 +1318,12 @@ function syncDlg(){const F=$('#dlgForm');if(!F||!F.elements.freq)return;const di
   // Required follows visibility: a hidden required control blocks submit with nothing to focus.
   const show=(id,on,req)=>{const e=$('#'+id);if(!e)return;e.classList.toggle('hide',!on);
     if(req!==false)e.querySelectorAll('input,select,textarea').forEach(f=>{f.required=on})};
-  show('fMonths',fq!=='monthly');show('fBank',dir!=='task');show('fMode',dir!=='task');show('fPrep',dir!=='in');
+  // A credit card is not always paid from a registered account, so its bank field stays optional.
+  const bankOpt=!!(CATS[(F.elements.cat&&F.elements.cat.value)||'']||{}).bankOptional;
+  show('fMonths',fq!=='monthly');show('fBank',dir!=='task',!bankOpt);show('fMode',dir!=='task');show('fPrep',dir!=='in');
+  const fb=$('#fBank');
+  if(fb){if(bankOpt)fb.querySelectorAll('input,select,textarea').forEach(f=>{f.required=false});
+    const star=fb.querySelector('.req');if(star)star.classList.toggle('hide',bankOpt);}
   // Fixed amount and estimate are the one either/or on the form — checked as a pair on save.
   show('fAmt',dir!=='task',false);show('fEst',dir!=='task',false)}
 /* The name writes itself from the category answers until the user types their own. */
@@ -1312,7 +1343,7 @@ function itemDlg(id,readOnly){
   <h3>Schedule &amp; payment</h3><div class="form">
   <label class="full">Name<span class="req">*</span><input name="name" id="itemName" value="${esc(i.name)}"${id?' data-touched="1"':''} required placeholder="Written for you from the details above — edit it if you like"></label>
   <label>Type<select name="dir"><option value="out"${i.dir==='out'?' selected':''}>Payment</option><option value="in"${i.dir==='in'?' selected':''}>Receipt</option><option value="task"${i.dir==='task'?' selected':''}>Follow-up task</option></select></label>
-  <label>Firm<span class="req">*</span><input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${partySelect('party',i.party,{required:true})}</label>
+  <label>Firm<span class="req">*</span><input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${partyControl(i.cat,i.party,{required:true})}</label>
   <label id="fBank">Bank account<span class="req">*</span><input name="bank" list="banks" value="${esc(i.bank)}"></label><label id="fMode">Mode<span class="req">*</span><input name="mode" list="modes" value="${esc(i.mode)}"></label>
   <label>Frequency<select name="freq">${[['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']].map(([k,v])=>`<option value="${k}"${i.freq===k?' selected':''}>${v}</option>`).join('')}</select></label>
   <label id="fMonths">Months (e.g. 3 or 3,6,9,12)<span class="req">*</span><input name="months" value="${esc((i.months||[]).join(','))}"></label>
@@ -1348,7 +1379,7 @@ function itemDlg(id,readOnly){
     await wr('items',id||null,d);
     if(!S.isAdmin)alertMsg('Saved and sent for Admin approval.');
   });
-  loadParties();syncDlg();
+  loadParties();if(i.cat&&CATS[i.cat])lockDir($('#dlgForm'),CATS[i.cat]);syncDlg();
 }
 function confirmDel(what,fn,note){openDlg(`<h2>Delete ${esc(what)}?</h2><p>${note||'This cannot be undone.'}</p>`,`<button value="cancel">Keep</button><button value="yes" class="pri">Delete</button>`,async b=>{if(b==='yes')await fn()});return false}
 function alertMsg(t){if(dlg.open){dlgErr(t);return}banner(t,1);notify(t,'warn');setTimeout(()=>banner(''),5000)}
@@ -1544,7 +1575,8 @@ wd.addEventListener('input',e=>{const id=e.target.id,name=e.target.name;
   if(name&&name.slice(0,2)==='m_')autoName();
   if(id==='catSel'){S.dm={...S.dm};$('#dlgForm').querySelectorAll('[name^=m_]').forEach(x=>{if(x.value)S.dm[x.name.slice(2)]=x.value});applyPreset(e.target.value,true)}
   if(name==='mode')cheqSuggestForRec();
-  if(name==='party')suggestTo('partyList',e.target.value);
+  // The bank-datalist variant of the party field is not a Contact Master lookup.
+  if(name==='party'&&e.target.getAttribute('list')!=='banks')suggestTo('partyList',e.target.value);
   if(name==='firm')suggestTo('firms',e.target.value);
   if(name==='desc')suggestTo('descList',e.target.value);
   if(e.target.form&&e.target.form.id==='dlgForm'&&$('#recSave'))recValidate();
