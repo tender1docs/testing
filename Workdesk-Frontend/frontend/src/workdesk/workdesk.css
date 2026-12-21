@@ -127,6 +127,20 @@
 .wd .daypanel>h3:first-of-type{margin-top:2px}
 .wd .daypanel .list li{padding:7px 0}
 .wd .daypanel p{margin:6px 0}
+/* Day header is a bar: title left, the two add buttons right, so they sit in one place
+ * whatever the day holds. */
+.wd .daypanel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wd .dayttl{min-width:0}
+.wd .dayacts{display:flex;gap:6px;flex:none}
+/* Dense rows — a desk can have a dozen entries on one day, so each is two columns on two
+ * lines and never grows: the detail line is clipped instead of wrapping. */
+.wd .daypanel .dlist{gap:6px}
+.wd .daypanel .dlist li{padding:7px 10px;gap:10px}
+.wd .daypanel .dlist .t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd .daypanel .dlist .t small{display:block;margin-top:1px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd .daypanel .dlist .t small .pill{margin-right:5px}
+.wd .daypanel .dlist .num{font-size:13px;line-height:1.35}
+.wd .daypanel .dlist .num .sm{margin-top:1px;padding:1px 8px;font-size:11px}
 /* The day panel's table reflows to the stacked label:value layout once ITS OWN column gets narrow
    (e.g. squeezed beside the calendar), not just when the whole viewport is mobile-width — a container
    query instead of @media(max-width:600px) below, since that only reacts to viewport width. */
@@ -237,6 +251,7 @@
 .wd .cal .o.od{background:var(--pay);color:#fff}
 .wd .cal .i{align-self:flex-start;background:color-mix(in srgb,var(--rcv) 13%,var(--bg));color:var(--rcv);font-weight:600;border-radius:7px;padding:2px 8px;font-size:11px;line-height:1.7}
 .wd .cal .rc{align-self:flex-start;background:color-mix(in srgb,var(--pos) 13%,var(--bg));color:var(--pos);font-weight:600;border-radius:7px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:11px;line-height:1.7}
+.wd .cal .o,.wd .cal .i,.wd .cal .rc{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:none}
 .wd .cal .p{color:var(--mute);font-size:11px}
 .wd .cal .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 /* Personal-task chip: a compact pill that reads as its own clickable element, not a flat part of the day tile. */
@@ -319,8 +334,8 @@
 .wd .seg .segb.on{background:var(--ink);color:var(--bg)}
 .wd .req{color:var(--bad);margin-left:3px;font-weight:700}
 /* Beginner hint beside a field name. The explanation is the native title tooltip. */
-.wd .i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;border:1px solid var(--line);border-radius:50%;font:700 10px/1 Georgia,serif;font-style:italic;color:var(--mute);cursor:help;vertical-align:text-bottom;user-select:none}
-.wd .i:hover{color:var(--ink);border-color:var(--mute)}
+.wd .ihelp{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;border:1px solid var(--line);border-radius:50%;font:700 10px/1 Georgia,serif;font-style:italic;color:var(--mute);cursor:help;vertical-align:text-bottom;user-select:none}
+.wd .ihelp:hover{color:var(--ink);border-color:var(--mute)}
 .wd .remext{margin-top:7px}
 /* flatpickr wraps a static picker in an inline-block div, which would leave the reminder date half
    the width of every other field in the dialog. */

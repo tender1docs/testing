@@ -199,7 +199,7 @@ function pendingLogs(){return Object.entries(S.logs).filter(([,l])=>l.status==='
 // Account numbers run ~16 digits; show only the last 4, the rest masked with bullets (••••••••1234).
 /* A beginner hint on a field label. Native title tooltip, so no JS and no popover code.
  * ponytail: title tooltips do not show on touch — swap for a click popover if the desk goes to tablets. */
-const info=t=>`<span class="i" title="${esc(t)}" aria-label="${esc(t)}">i</span>`;
+const info=t=>`<span class="ihelp" title="${esc(t)}" aria-label="${esc(t)}">i</span>`;
 const maskAcc=no=>{no=String(no==null?'':no);return no?'••••'+no.slice(-4):''};
 function brsFacts(b){if(!b)return{accountNo:'',accountTail:'',accountMask:'',type:'',firm:'',bank:''};const no=b.accNumber||'';return{accountNo:no,accountTail:no.slice(-4),accountMask:maskAcc(no),type:typeCode(b.accType),firm:b.firm||'',bank:bankCode(b.bank)}}
 /** What an account held at the close of `asOf`, counted forward from the one balance-as-of
@@ -304,12 +304,13 @@ function calPanel(y,m,byDue,byPrep){
   if(!d)return'<p class="mute">Pick a day to see what is due, what to prepare and what was recorded.</p>';
   const due=byDue[d]||[],pr=byPrep[d]||[],lg=Object.entries(S.logs).filter(([,l])=>l.date===ymd(dt)),tk=tasksOn(ymd(dt));
   const isT=+dt===+T,items=due.length+pr.length+lg.length+tk.length;
-  const hdr=`<div class="daypanel-hd"><h2>${d} ${MN[m]} ${y}</h2><p class="mute small">${items} item${items===1?'':'s'}${isT?' · Today':''}${holName(dt)?' · '+esc(holName(dt)):''}</p></div>`;
-  const taskBlock=`<h3>My tasks</h3>${tk.length?`<ul class="list">${tk.map(t=>`<li><span class="t"${t.done?' style="text-decoration:line-through;opacity:.55"':''}>${esc(t.title)}${t.note?`<br><small class="mute">${esc(t.note)}</small>`:''}</span><span>${S.canEdit?`<button class="sm" data-a="taskdone" data-k="${t.id}">${t.done?'Undo':'Done'}</button> <button class="sm" data-a="task" data-k="${t.id}">Edit</button>`:''}</span></li>`).join('')}</ul>`:''}${S.canEdit?`<p><button class="sm" data-a="tasknew" data-d="${ymd(dt)}">+ Add task</button></p>`:''}`;
-  if(!due.length&&!pr.length&&!lg.length&&!tk.length)return hdr+'<div class="dayempty"><p class="mute">Nothing due on this day.</p></div>'+taskBlock;
+  const hdr=`<div class="daypanel-hd"><div class="dayttl"><h2>${d} ${MN[m]} ${y}</h2><p class="mute small">${items} item${items===1?'':'s'}${isT?' · Today':''}${holName(dt)?' · '+esc(holName(dt)):''}</p></div>`
+  +`<div class="dayacts"><button class="sm" type="button" data-a="rec" data-d="${ymd(dt)}">+ Entry</button>${S.canEdit?`<button class="sm" type="button" data-a="tasknew" data-d="${ymd(dt)}">+ Task</button>`:''}</div></div>`;
+  const taskBlock=!tk.length?'':`<h3>My tasks</h3>${`<ul class="list">${tk.map(t=>`<li><span class="t"${t.done?' style="text-decoration:line-through;opacity:.55"':''}>${esc(t.title)}${t.note?`<br><small class="mute">${esc(t.note)}</small>`:''}</span><span>${S.canEdit?`<button class="sm" data-a="taskdone" data-k="${t.id}">${t.done?'Undo':'Done'}</button> <button class="sm" data-a="task" data-k="${t.id}">Edit</button>`:''}</span></li>`).join('')}</ul>`}`;
+  if(!due.length&&!pr.length&&!lg.length&&!tk.length)return hdr+'<div class="dayempty"><p class="mute">Nothing on this day.</p></div>';
   const sec=(t,b)=>b?`<h3>${t}</h3>${b}`:'';
   return hdr+sec('Due',due.length?tbl(due):'')+sec('Prepare',pr.length?tbl(pr):'')+sec('Recorded',lg.length?logList(lg):'')
-  +`<p><button class="sm" data-a="rec" data-d="${ymd(dt)}">+ Add entry for this day</button></p>${taskBlock}`;
+  +taskBlock;
 }
 
 /* ---------- views ---------- */
@@ -453,8 +454,8 @@ function catChip(cat){return cat?`<span class="chip">${catIcon(cat)}${esc(cat)}<
 function tbl(L){if(!L.length)return'<p class="mute small">Nothing scheduled.</p>';
   return`<ul class="list dlist">${L.map(o=>{const inD=o.it.dir==='in',task=o.it.dir==='task',od=o.st==='overdue'||(o.st==='partial'&&o.due<T);
     const amt=task?'':(o.none?'<span class="asper">As per bill</span>':(inD?'+':'')+inrS(o.exp));
-    const meta=[...new Set([o.it.firm,o.it.party,o.it.bank].filter(Boolean))].join(' · ');
-    return`<li class="rowclick drow${od?' od':''}${o.st==='done'?' done':''}" data-a="view" data-k="item:${esc(o.id)}"><span class="t"><b>${esc(o.it.name)}</b><small>${catChip(o.it.cat)}${esc(meta)}${o.it.ref?' · '+esc(o.it.ref):''}</small></span><span class="num${inD?' in':''}">${amt}<br>${stPill(o)}</span></li>`}).join('')}</ul>`}
+    const meta=[...new Set([o.it.party,o.it.bank,o.it.firm].filter(Boolean))].join(' · ');
+    return`<li class="rowclick drow${od?' od':''}${o.st==='done'?' done':''}" data-a="view" data-k="item:${esc(o.id)}" title="${esc(o.it.name+' — '+meta)}"><span class="t"><b>${esc(o.it.name)}</b><small>${catChip(o.it.cat)}${esc(meta)}${o.it.ref?' · '+esc(o.it.ref):''}</small></span><span class="num${inD?' in':''}">${amt}<br>${stPill(o)}</span></li>`}).join('')}</ul>`}
 
 function logTable(E){
   return`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>For</th><th>Mode · ref</th><th>Remarks</th><th class="num">Out</th><th class="num">In</th><th></th></tr></thead><tbody>${E.map(([k,l])=>{const it=S.items[l.item];return`<tr><td>${dmy(l.date)}</td><td>${esc(it?it.name:l.desc||'Entry')}${l.kind==='part'?' <span class="pill part">Part</span>':l.kind==='skip'?' <span class="pill">Skipped</span>':''}${l.status==='pending'?' <span class="pill">Pending approval</span>':''}<br><span class="small mute">${esc([l.firm||it?.firm,l.bank||it?.bank,it?.cat||l.cat].filter(Boolean).join(' · '))}</span></td><td>${esc([l.mode,l.ref].filter(Boolean).join(' · '))}</td><td>${esc(l.rem)}</td><td class="num">${l.dir!=='in'&&l.amt?inr(l.amt):''}</td><td class="num" style="color:var(--in)">${l.dir==='in'&&l.amt?inr(l.amt):''}</td><td><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></td></tr>`}).join('')}</tbody></table></div>`}
@@ -462,9 +463,9 @@ function logTable(E){
 function logList(E){if(!E.length)return'<p class="mute small">No entries.</p>';
   return`<ul class="list dlist">${E.map(([k,l])=>{const it=S.items[l.item],inD=l.dir==='in';
     const amt=l.amt?(inD?'+':'')+inrS(l.amt):'';
-    const meta=[...new Set([l.firm||it?.firm,it?.party,l.bank||it?.bank,l.mode,l.ref].filter(Boolean))].join(' · ');
+    const meta=[...new Set([it?.party,l.bank||it?.bank,l.mode,l.ref,l.firm||it?.firm].filter(Boolean))].join(' · ');
     const tags=`${l.kind==='part'?'<span class="pill part">Part</span>':l.kind==='skip'?'<span class="pill">Skipped</span>':''}${l.status==='pending'?'<span class="pill">Pending</span>':''}`;
-    return`<li class="drow"><span class="t"><b>${esc(it?it.name:l.desc||'Entry')}</b><small>${tags}${catChip(it?.cat)}${esc(meta)}</small></span><span class="num${inD?' in':''}">${amt}<br><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></span></li>`}).join('')}</ul>`}
+    return`<li class="drow" title="${esc((it?it.name:l.desc||'Entry')+' — '+meta)}"><span class="t"><b>${esc(it?it.name:l.desc||'Entry')}</b><small>${tags}${catChip(it?.cat)}${esc(meta)}</small></span><span class="num${inD?' in':''}">${amt}<br><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></span></li>`}).join('')}</ul>`}
 const banksList=()=>`<datalist id="banks">${[...new Set([...Object.values(S.items).map(i=>i.bank),...brsBanks().map(b=>b.bank)].filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`;
 // Curated bank master for the Add/Edit bank-account dropdown — keeps the field a fixed list (no free text).
 const BANKS=['AU Small Finance Bank','Axis Bank','Bandhan Bank','Bank of Baroda','Bank of India','Bank of Maharashtra','Canara Bank','Central Bank of India','City Union Bank','CSB Bank','DCB Bank','Dhanlaxmi Bank','Federal Bank','HDFC Bank','ICICI Bank','IDBI Bank','IDFC First Bank','Indian Bank','Indian Overseas Bank','IndusInd Bank','Jammu & Kashmir Bank','Karnataka Bank','Karur Vysya Bank','Kotak Mahindra Bank','Punjab & Sind Bank','Punjab National Bank','RBL Bank','South Indian Bank','State Bank of India','Tamilnad Mercantile Bank','UCO Bank','Union Bank of India','Yes Bank'];
