@@ -153,7 +153,16 @@ function periodRange(k){
   return[S.brs.from,S.brs.to];
 }
 const brsBanks=()=>S.set.banks||[];
-const bankFor=name=>brsBanks().find(b=>b.bank.trim().toLowerCase()===(name||'').trim().toLowerCase());
+/* An account reads the same everywhere: "HDFC Bank - 50200012341778". A firm can hold two
+ * accounts at one bank, and the bank name alone cannot tell them apart. */
+const bankLabel=b=>b?b.bank+(b.accNumber?' - '+b.accNumber:''):'';
+/* A schedule entry stores that label, so resolve it back to the account: the exact label
+ * first, then any string carrying the account number (hand-typed ones like "KVB-1432…-CA"),
+ * then the bare bank name, which is how entries were saved before the number was shown. */
+const bankFor=name=>{const s=(name||'').trim().toLowerCase();if(!s)return undefined;const bs=brsBanks();
+  return bs.find(b=>bankLabel(b).trim().toLowerCase()===s)
+    ||bs.find(b=>b.accNumber&&s.includes(String(b.accNumber).toLowerCase()))
+    ||bs.find(b=>b.bank.trim().toLowerCase()===s)};
 const bankById=id=>id?brsBanks().find(b=>b.id===id):null;
 /* Resolve an entry to its registered account: by the stable id stamped at save time, falling back
  * to the account name for entries saved before ids existed. Renames never orphan an entry. */
@@ -169,7 +178,7 @@ function bankDetail(name){
  * editing an older entry never loses its account. */
 function bankSelect(id,sel,{required=false,empty='— Account —'}={}){
   const bs=brsBanks(),cur=sel||'',match=bs.find(b=>b.id===cur)||bs.find(b=>b.bank===cur);
-  return`<select name="bank" id="${id}"${required?' required':''}><option value=""${match?'':' selected'}>${esc(empty)}</option>${bs.map(b=>`<option value="${esc(b.id)}"${match&&b.id===match.id?' selected':''}>${esc(b.bank)} · ${esc(maskAcc(b.accNumber))}${b.firm?' · '+esc(b.firm):''}</option>`).join('')}${cur&&!match?`<option value="${esc(cur)}" selected>${esc(cur)} (unregistered)</option>`:''}</select>`;
+  return`<select name="bank" id="${id}"${required?' required':''}><option value=""${match?'':' selected'}>${esc(empty)}</option>${bs.map(b=>`<option value="${esc(b.id)}"${match&&b.id===match.id?' selected':''}>${esc(bankLabel(b))}${b.firm?' · '+esc(b.firm):''}</option>`).join('')}${cur&&!match?`<option value="${esc(cur)}" selected>${esc(cur)} (unregistered)</option>`:''}</select>`;
 }
 /** Trigger a client-side file download (used by the monthly backup pack). */
 function saveFile(content,name,type){const b=new Blob([content],{type:type||'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
@@ -466,7 +475,10 @@ function logList(E){if(!E.length)return'<p class="mute small">No entries.</p>';
     const meta=[...new Set([it?.party,l.bank||it?.bank,l.mode,l.ref,l.firm||it?.firm].filter(Boolean))].join(' · ');
     const tags=`${l.kind==='part'?'<span class="pill part">Part</span>':l.kind==='skip'?'<span class="pill">Skipped</span>':''}${l.status==='pending'?'<span class="pill">Pending</span>':''}`;
     return`<li class="drow" title="${esc((it?it.name:l.desc||'Entry')+' — '+meta)}"><span class="t"><b>${esc(it?it.name:l.desc||'Entry')}</b><small>${tags}${catChip(it?.cat)}${esc(meta)}</small></span><span class="num${inD?' in':''}">${amt}<br><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></span></li>`}).join('')}</ul>`}
-const banksList=()=>`<datalist id="banks">${[...new Set([...Object.values(S.items).map(i=>i.bank),...brsBanks().map(b=>b.bank)].filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`;
+const banksList=()=>{
+  const reg=brsBanks().map(bankLabel).filter(Boolean);
+  const loose=[...new Set(Object.values(S.items).map(i=>i.bank).filter(Boolean))].filter(v=>!bankFor(v));
+  return`<datalist id="banks">${[...new Set([...reg,...loose])].sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`};
 // Curated bank master for the Add/Edit bank-account dropdown — keeps the field a fixed list (no free text).
 const BANKS=['AU Small Finance Bank','Axis Bank','Bandhan Bank','Bank of Baroda','Bank of India','Bank of Maharashtra','Canara Bank','Central Bank of India','City Union Bank','CSB Bank','DCB Bank','Dhanlaxmi Bank','Federal Bank','HDFC Bank','ICICI Bank','IDBI Bank','IDFC First Bank','Indian Bank','Indian Overseas Bank','IndusInd Bank','Jammu & Kashmir Bank','Karnataka Bank','Karur Vysya Bank','Kotak Mahindra Bank','Punjab & Sind Bank','Punjab National Bank','RBL Bank','South Indian Bank','State Bank of India','Tamilnad Mercantile Bank','UCO Bank','Union Bank of India','Yes Bank'];
 
@@ -1393,7 +1405,7 @@ function itemDlg(id,readOnly){
     let ref=i.ref||'';if(p&&p.ref){const r=p.ref(meta);if(r)ref=r}
     const ef=p&&p.f.find(f=>f[2]==='date'&&f[3]==='end'),end=(ef&&meta[ef[0]])||'';
     const status=S.isAdmin?(i.status||'active'):(APPROVALS?'review':'active');
-    const d={name,cat,dir:fd.dir,firm:fd.firm,party:fd.party,bank:fd.bank,mode:fd.mode,ref,freq:fd.freq,months:fd.months.split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12),due:+fd.due,prep:n(fd.prep),amt:n(fd.amt),est:n(fd.est),status,notes:fd.notes,meta,end};
+    const d={name,cat,dir:fd.dir,firm:fd.firm,party:fd.party,bank:fd.bank,bankId:(bankFor(fd.bank)||{}).id||'',mode:fd.mode,ref,freq:fd.freq,months:fd.months.split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12),due:+fd.due,prep:n(fd.prep),amt:n(fd.amt),est:n(fd.est),status,notes:fd.notes,meta,end};
     if(d.freq!=='monthly'&&!d.months.length){alertMsg('Enter the month(s) for a non-monthly entry.');return false}
     if(d.dir!=='task'&&d.amt==null&&d.est==null){alertMsg('Enter the fixed amount — or, if the bill varies, your estimate.');return false}
     d.var=d.amt==null;
