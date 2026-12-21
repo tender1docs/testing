@@ -123,6 +123,10 @@
 .wd .grid21{display:grid;grid-template-columns:minmax(0,1.82fr) minmax(300px,0.92fr);gap:22px;align-items:start}
 @media(max-width:900px){.wd .grid21{grid-template-columns:1fr}}
 .wd .daypanel{min-height:440px;overflow-y:auto;container-type:inline-size}
+.wd .daypanel h3{margin:14px 0 4px;font-size:13px}
+.wd .daypanel>h3:first-of-type{margin-top:2px}
+.wd .daypanel .list li{padding:7px 0}
+.wd .daypanel p{margin:6px 0}
 /* The day panel's table reflows to the stacked label:value layout once ITS OWN column gets narrow
    (e.g. squeezed beside the calendar), not just when the whole viewport is mobile-width — a container
    query instead of @media(max-width:600px) below, since that only reacts to viewport width. */
@@ -232,6 +236,7 @@
 .wd .cal .o{align-self:flex-start;background:color-mix(in srgb,var(--pay) 13%,var(--bg));color:var(--pay);font-weight:600;border-radius:7px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:11px;line-height:1.7}
 .wd .cal .o.od{background:var(--pay);color:#fff}
 .wd .cal .i{align-self:flex-start;background:color-mix(in srgb,var(--rcv) 13%,var(--bg));color:var(--rcv);font-weight:600;border-radius:7px;padding:2px 8px;font-size:11px;line-height:1.7}
+.wd .cal .rc{align-self:flex-start;background:color-mix(in srgb,var(--pos) 13%,var(--bg));color:var(--pos);font-weight:600;border-radius:7px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:11px;line-height:1.7}
 .wd .cal .p{color:var(--mute);font-size:11px}
 .wd .cal .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 /* Personal-task chip: a compact pill that reads as its own clickable element, not a flat part of the day tile. */

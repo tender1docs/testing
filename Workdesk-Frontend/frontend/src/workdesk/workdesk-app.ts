@@ -284,13 +284,16 @@ function calHeader(y,m){
 function calGrid(y,m){
   const D=dim(y,m),O=occ(y,m),first=(new Date(y,m,1).getDay()+6)%7;
   const byDue={},byPrep={};O.forEach(o=>{const d=o.due.getDate();(byDue[d]=byDue[d]||[]).push(o);if(o.prep&&o.prep.getMonth()===m&&o.it.dir==='out'&&o.st!=='done')(byPrep[o.prep.getDate()]=byPrep[o.prep.getDate()]||[]).push(o)});
+  const P=per(y,m),byLog={};Object.values(S.logs).forEach(l=>{if((l.date||'').startsWith(P)){const n=+l.date.slice(8,10);(byLog[n]=byLog[n]||[]).push(l)}});
   let cells='';['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(h=>cells+=`<div class="h">${h}</div>`);
   const pm=m===0?11:m-1,py=m===0?y-1:y,pD=dim(py,pm);                                            // trailing days of the previous month, greyed
   for(let i=0;i<first;i++)cells+=`<div class="c x" aria-hidden="true"><span class="dn">${pD-first+1+i}</span></div>`;
   for(let d=1;d<=D;d++){const dt=new Date(y,m,d),L=byDue[d]||[],hn=holName(dt),o=L.filter(x=>x.it.dir==='out'),i=L.filter(x=>x.it.dir==='in'),pr=byPrep[d]||[];
     const ov=o.some(x=>x.st==='overdue'),tk=tasksOn(ymd(dt)),tkOpen=tk.filter(x=>!x.done).length,oTot=o.reduce((s,x)=>s+x.exp,0);
+    const rc=byLog[d]||[],rcO=rc.filter(l=>l.dir!=='in').reduce((s,l)=>s+(+l.amt||0),0),rcI=rc.filter(l=>l.dir==='in').reduce((s,l)=>s+(+l.amt||0),0),rcB=[];
+    if(rcO)rcB.push('−'+inrS(rcO));if(rcI)rcB.push('+'+inrS(rcI));
     cells+=`<button type="button" class="c${hn?' hol':''}${o.length?' due-out':''}${+dt===+T?' today':''}${S.sel===d?' sel':''}" data-a="day" data-k="${d}" aria-label="${d} ${MN[m]}"><span class="dn">${d}</span>${hn&&hn!=='Sunday'?`<span class="p">${esc(hn)}</span>`:''}
-    ${o.length?`<span class="o${ov?' od':''}">${oTot?'−'+inrS(oTot):o.length+' due'}</span>`:''}${i.length?`<span class="i">+${inrS(i.reduce((s,x)=>s+x.exp,0))}</span>`:''}
+    ${o.length?`<span class="o${ov?' od':''}">${oTot?'−'+inrS(oTot):o.length+' due'}</span>`:''}${i.length?`<span class="i">+${inrS(i.reduce((s,x)=>s+x.exp,0))}</span>`:''}${rc.length?`<span class="rc">✓ ${rcB.join(' ')||rc.length+' recorded'}</span>`:''}
     ${pr.length?`<span class="p">Prepare ${pr.length}</span>`:''}${tk.length?`<span class="tk${tkOpen?'':' done'}">${tkOpen?'☐ '+tkOpen+' task'+(tkOpen>1?'s':''):'☑ done'}</span>`:''}</button>`}
   const used=first+D,trail=(7-used%7)%7;                                                          // leading days of the next month, greyed
   for(let i=1;i<=trail;i++)cells+=`<div class="c x" aria-hidden="true"><span class="dn">${i}</span></div>`;
@@ -302,10 +305,11 @@ function calPanel(y,m,byDue,byPrep){
   const due=byDue[d]||[],pr=byPrep[d]||[],lg=Object.entries(S.logs).filter(([,l])=>l.date===ymd(dt)),tk=tasksOn(ymd(dt));
   const isT=+dt===+T,items=due.length+pr.length+lg.length+tk.length;
   const hdr=`<div class="daypanel-hd"><h2>${d} ${MN[m]} ${y}</h2><p class="mute small">${items} item${items===1?'':'s'}${isT?' · Today':''}${holName(dt)?' · '+esc(holName(dt)):''}</p></div>`;
-  const taskBlock=`<h3 style="margin-top:18px">My tasks</h3>${tk.length?`<ul class="list">${tk.map(t=>`<li><span class="t"${t.done?' style="text-decoration:line-through;opacity:.55"':''}>${esc(t.title)}${t.note?`<br><small class="mute">${esc(t.note)}</small>`:''}</span><span>${S.canEdit?`<button class="sm" data-a="taskdone" data-k="${t.id}">${t.done?'Undo':'Done'}</button> <button class="sm" data-a="task" data-k="${t.id}">Edit</button>`:''}</span></li>`).join('')}</ul>`:'<p class="mute small">No tasks for this day.</p>'}${S.canEdit?`<p><button class="sm" data-a="tasknew" data-d="${ymd(dt)}">+ Add task</button></p>`:''}`;
+  const taskBlock=`<h3>My tasks</h3>${tk.length?`<ul class="list">${tk.map(t=>`<li><span class="t"${t.done?' style="text-decoration:line-through;opacity:.55"':''}>${esc(t.title)}${t.note?`<br><small class="mute">${esc(t.note)}</small>`:''}</span><span>${S.canEdit?`<button class="sm" data-a="taskdone" data-k="${t.id}">${t.done?'Undo':'Done'}</button> <button class="sm" data-a="task" data-k="${t.id}">Edit</button>`:''}</span></li>`).join('')}</ul>`:''}${S.canEdit?`<p><button class="sm" data-a="tasknew" data-d="${ymd(dt)}">+ Add task</button></p>`:''}`;
   if(!due.length&&!pr.length&&!lg.length&&!tk.length)return hdr+'<div class="dayempty"><p class="mute">Nothing due on this day.</p></div>'+taskBlock;
-  return hdr+`<h3>Due</h3>${tbl(due)}<h3 style="margin-top:18px">Prepare today (cheques / transfers)</h3>${pr.length?tbl(pr):'<p class="mute small">Nothing to prepare.</p>'}
-  <h3 style="margin-top:18px">Recorded on this day</h3>${logList(lg)}<p><button class="sm" data-a="rec" data-d="${ymd(dt)}">+ Add entry for this day</button></p>${taskBlock}`;
+  const sec=(t,b)=>b?`<h3>${t}</h3>${b}`:'';
+  return hdr+sec('Due',due.length?tbl(due):'')+sec('Prepare',pr.length?tbl(pr):'')+sec('Recorded',lg.length?logList(lg):'')
+  +`<p><button class="sm" data-a="rec" data-d="${ymd(dt)}">+ Add entry for this day</button></p>${taskBlock}`;
 }
 
 /* ---------- views ---------- */
