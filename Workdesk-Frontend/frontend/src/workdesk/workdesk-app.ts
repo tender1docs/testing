@@ -176,6 +176,17 @@ function bankDetail(name){
 }
 /* Registered-bank <select> for an entry dialog. Keeps an unregistered current value selectable so
  * editing an older entry never loses its account. */
+/* A closed list is a real dropdown: you pick what exists, you do not type and hope. A value
+ * already saved on an entry that is no longer offered is kept as its own option, so opening an
+ * old entry never silently rewrites it. */
+function pickList(name,cur,opts,{required=false,empty='— Select —',id=''}={}){
+  const v=cur==null?'':String(cur),known=opts.includes(v);
+  return`<select name="${name}"${id?` id="${id}"`:''}${required?' required':''}>`
+    +`<option value=""${v?'':' selected'}>${esc(empty)}</option>`
+    +opts.map(o=>`<option value="${esc(o)}"${o===v?' selected':''}>${esc(o)}</option>`).join('')
+    +(v&&!known?`<option value="${esc(v)}" selected>${esc(v)} — not in the list</option>`:'')
+    +`</select>`;
+}
 function bankSelect(id,sel,{required=false,empty='— Account —'}={}){
   const bs=brsBanks(),cur=sel||'',match=bs.find(b=>b.id===cur)||bs.find(b=>b.bank===cur);
   return`<select name="bank" id="${id}"${required?' required':''}><option value=""${match?'':' selected'}>${esc(empty)}</option>${bs.map(b=>`<option value="${esc(b.id)}"${match&&b.id===match.id?' selected':''}>${esc(bankLabel(b))}${b.firm?' · '+esc(b.firm):''}</option>`).join('')}${cur&&!match?`<option value="${esc(cur)}" selected>${esc(cur)} (unregistered)</option>`:''}</select>`;
@@ -475,10 +486,9 @@ function logList(E){if(!E.length)return'<p class="mute small">No entries.</p>';
     const meta=[...new Set([it?.party,l.bank||it?.bank,l.mode,l.ref,l.firm||it?.firm].filter(Boolean))].join(' · ');
     const tags=`${l.kind==='part'?'<span class="pill part">Part</span>':l.kind==='skip'?'<span class="pill">Skipped</span>':''}${l.status==='pending'?'<span class="pill">Pending</span>':''}`;
     return`<li class="drow" title="${esc((it?it.name:l.desc||'Entry')+' — '+meta)}"><span class="t"><b>${esc(it?it.name:l.desc||'Entry')}</b><small>${tags}${catChip(it?.cat)}${esc(meta)}</small></span><span class="num${inD?' in':''}">${amt}<br><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></span></li>`}).join('')}</ul>`}
-const banksList=()=>{
-  const reg=brsBanks().map(bankLabel).filter(Boolean);
-  const loose=[...new Set(Object.values(S.items).map(i=>i.bank).filter(Boolean))].filter(v=>!bankFor(v));
-  return`<datalist id="banks">${[...new Set([...reg,...loose])].sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>`};
+/* Registered accounts only. Anything typed into the old free-text field is not offered again —
+ * if it should be choosable, add the account under Admin. */
+const bankOpts=()=>brsBanks().map(bankLabel).filter(Boolean).sort();
 // Curated bank master for the Add/Edit bank-account dropdown — keeps the field a fixed list (no free text).
 const BANKS=['AU Small Finance Bank','Axis Bank','Bandhan Bank','Bank of Baroda','Bank of India','Bank of Maharashtra','Canara Bank','Central Bank of India','City Union Bank','CSB Bank','DCB Bank','Dhanlaxmi Bank','Federal Bank','HDFC Bank','ICICI Bank','IDBI Bank','IDFC First Bank','Indian Bank','Indian Overseas Bank','IndusInd Bank','Jammu & Kashmir Bank','Karnataka Bank','Karur Vysya Bank','Kotak Mahindra Bank','Punjab & Sind Bank','Punjab National Bank','RBL Bank','South Indian Bank','State Bank of India','Tamilnad Mercantile Bank','UCO Bank','Union Bank of India','Yes Bank'];
 
@@ -498,7 +508,7 @@ function bankDlg(id){
   <label>OD / CC limit ₹<input type="number" step="0.01" name="odLimit" value="${esc(v.odLimit)}"></label>
   <label>Balance ₹ <span class="small mute">(closing figure — opening balances for any period are counted forward from this)</span><input type="number" step="0.01" name="balance" value="${esc(v.balance)}" required></label>
   <label>As of<input type="date" name="balanceAsOf" value="${esc(v.balanceAsOf)}" required></label>
-  </div><datalist id="firms">${firms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>${banksList()}`;
+  </div><datalist id="firms">${firms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>`;
   openDlg(body,`${id?'<button value="del" class="sm" style="margin-right:auto" formnovalidate>Delete</button>':''}<button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri">Save</button>`,async(bt,fd)=>{
     const banks=[...brsBanks()];
     if(bt==='del')return confirmDel('this bank account',()=>saveSet({banks:banks.filter(x=>x.id!==id)}));
@@ -834,7 +844,10 @@ const normItemModes=items=>{for(const k in items){const m=items[k]&&items[k].mod
  * datalist instead of the Contact Master picker (loadParties only fills select.partySel). */
 function partyControl(cat,val,opts){
   const p=CATS[cat];
-  if(p&&p.partyList==='banks')return`<input name="party" list="banks" value="${esc(val||'')}"${opts&&opts.required?' required':''} placeholder="ICICI, HDFC, SBI, Amex">`;
+  /* Card issuers come from the same bank master used to add an account, plus any bank already
+   * registered. ponytail: issuers that are not banks here (Amex, Diners) need adding to BANKS. */
+  if(p&&p.partyList==='banks')return pickList('party',val,[...new Set([...BANKS,...brsBanks().map(b=>b.bank)])].sort(),
+    {required:!!(opts&&opts.required),empty:'— Select issuing bank —'});
   return partySelect('party',val,opts);
 }
 /* A category with lockDir can only go one way — a credit-card bill is always a Payment, never a
@@ -1324,7 +1337,7 @@ const metaFill=(m,i)=>{m=m||{};const r={...m};if(!i)return r;if(REFK[i.cat]&&i.r
 function catFields(cat,m,isNew){
   const p=CATS[cat];if(!p)return'<p class="small mute">No extra details for this category. Pick a listed category to get its questions.</p>';
   return`<h3 style="margin-top:4px">${esc(cat)} details</h3><div class="form">${p.f.map(([k,l,t,x,e])=>{const v=m[k]??'';const n='m_'+k;const ln=Array.isArray(l)?l[0]:l,lh=Array.isArray(l)?l[1]:'';const lbl=ln+'<span class="req">*</span>'+(lh?info(lh):'');
-    if(t==='sel')return`<label>${lbl}<input name="${n}" list="dl_${n}" value="${esc(v)}" required></label><datalist id="dl_${n}">${x.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+    if(t==='sel')return`<label>${lbl}${pickList(n,v,x,{required:true})}</label>`;
     if(t==='yn')return`<label>${lbl}<select name="${n}" required><option value=""></option><option${v==='Yes'?' selected':''}>Yes</option><option${v==='No'?' selected':''}>No</option></select></label>`;
     if(t==='last4')return`<label>${lbl}<input name="${n}" value="${esc(v)}" required maxlength="4" pattern="(\\d{4}|XX\\d{2})" inputmode="numeric" placeholder="1234"></label>`;
     if(t==='day')return`<label>${lbl}<input type="number" min="1" max="31" name="${n}" value="${esc(v)}" required></label>`;
@@ -1378,14 +1391,14 @@ function itemDlg(id,readOnly){
   <label class="full">Name<span class="req">*</span>${info('Written for you from the answers above. Edit it if your team calls it something else.')}<input name="name" id="itemName" value="${esc(i.name)}"${id?' data-touched="1"':''} required placeholder="Written for you from the details above — edit it if you like"></label>
   <label>Type${info('Payment is money going out. Receipt is money coming in. A follow-up task has no money attached.')}<select name="dir"><option value="out"${i.dir==='out'?' selected':''}>Payment</option><option value="in"${i.dir==='in'?' selected':''}>Receipt</option><option value="task"${i.dir==='task'?' selected':''}>Follow-up task</option></select></label>
   <label>Firm<span class="req">*</span>${info('Which of your firms this entry belongs to.')}<input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${info('Who you pay, or who pays you.')}${partyControl(i.cat,i.party,{required:true})}</label>
-  <label id="fBank">Bank account<span class="req">*</span>${info('The account the money leaves from, or arrives in.')}<input name="bank" list="banks" value="${esc(i.bank)}"></label><label id="fMode">Mode<span class="req">*</span>${info('How it is paid — NEFT, cheque, auto-debit or online.')}<input name="mode" list="modes" value="${esc(i.mode)}"></label>
+  <label id="fBank">Bank account<span class="req">*</span>${info('The account the money leaves from, or arrives in.')}${pickList('bank',i.bank,bankOpts(),{empty:'— Select account —'})}</label><label id="fMode">Mode<span class="req">*</span>${info('How it is paid — NEFT, RTGS, online or auto-debit.')}${pickList('mode',i.mode,MODES,{empty:'— Select mode —'})}</label>
   <label>Frequency${info('How often it repeats.')}<select name="freq">${[['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']].map(([k,v])=>`<option value="${k}"${i.freq===k?' selected':''}>${v}</option>`).join('')}</select></label>
   <label id="fMonths">Payment month<span class="req">*</span>${info('Which month the payment falls in — 4 means April. For quarterly or half-yearly, list each one: 3,6,9,12.')}<input name="months" value="${esc((i.months||[]).join(','))}"></label>
   <label>Due day<span class="req">*</span>${info('The day of the month the money must reach them. A day the month does not have becomes the month end, so 31 in February is the 28th.')}<input type="number" min="1" max="31" name="due" value="${esc(i.due)}" required></label><label id="fPrep">Prepare cheque on day<span class="req">*</span>${info('The day you start the payment — write the cheque, set up the transfer — so it reaches them by the due day.')}<input type="number" min="1" max="31" name="prep" value="${esc(i.prep)}"></label>
   <label id="fAmt">Fixed amount ₹<span class="req">*</span>${info('Use this when the amount is the same every time. For a bill that changes, leave it blank and fill Your estimate instead.')}<input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">Your estimate ₹${info('For an as-per-bill entry — roughly what to expect, so the fund planner can allow for it.')}<input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
   ${S.isAdmin?'':'<p class="small mute full">Saving sends this for Admin approval — it will show as Needs review until an Admin confirms it.</p>'}
   <label class="full">Notes<span class="req">*</span>${info('Standing instructions, reference numbers, anything the next person needs to know.')}<textarea name="notes" rows="2" required>${esc(i.notes)}</textarea></label></div>
-  <datalist id="firms">${firms.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="modes">${MODES.map(x=>`<option value="${x}">`).join('')}</datalist>${banksList()}
+  <datalist id="firms">${firms.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   ${id?`${(i.hist&&i.hist.length)?`<h3 style="margin-top:16px">Approval history</h3><ul class="list small">${i.hist.slice().reverse().map(h=>`<li>${esc(new Date(h.at).toLocaleString())} — ${esc(h.by)}: ${h.status==='review'?'sent for approval':h.status==='active'?'approved (Active)':h.status==='delete'?'requested deletion':'set to '+esc(h.status)}</li>`).join('')}</ul>`:''}<h3 style="margin-top:16px">History</h3>${logsFor(id).length?logTable(logsFor(id).slice(0,12).map(l=>[l._id,l])):'<p class="small mute">Nothing recorded yet.</p>'}`:''}`;
   const body=readOnly?`<fieldset disabled style="border:0;padding:0;margin:0">${bodyInner}</fieldset>`:bodyInner;
   if(readOnly)openDlg(body,'<button value="cancel" class="pri">Close</button>',async()=>{});
