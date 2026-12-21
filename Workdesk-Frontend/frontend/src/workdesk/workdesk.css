@@ -313,6 +313,9 @@
 .wd .seg .segb:hover:not(.on){background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .wd .seg .segb.on{background:var(--ink);color:var(--bg)}
 .wd .req{color:var(--bad);margin-left:3px;font-weight:700}
+/* Beginner hint beside a field name. The explanation is the native title tooltip. */
+.wd .i{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;border:1px solid var(--line);border-radius:50%;font:700 10px/1 Georgia,serif;font-style:italic;color:var(--mute);cursor:help;vertical-align:text-bottom;user-select:none}
+.wd .i:hover{color:var(--ink);border-color:var(--mute)}
 .wd .remext{margin-top:7px}
 /* flatpickr wraps a static picker in an inline-block div, which would leave the reminder date half
    the width of every other field in the dialog. */

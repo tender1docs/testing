@@ -197,6 +197,9 @@ function monthPack(y,m){
 function brsEntries(includePending){return Object.entries(S.logs).filter(([,l])=>l.kind!=='skip'&&bankOf(l)&&(includePending||l.status!=='pending')).map(([id,l])=>({id,...l}))}
 function pendingLogs(){return Object.entries(S.logs).filter(([,l])=>l.status==='pending').map(([id,l])=>({id,...l})).sort((a,b)=>(b.ts||0)-(a.ts||0))}
 // Account numbers run ~16 digits; show only the last 4, the rest masked with bullets (••••••••1234).
+/* A beginner hint on a field label. Native title tooltip, so no JS and no popover code.
+ * ponytail: title tooltips do not show on touch — swap for a click popover if the desk goes to tablets. */
+const info=t=>`<span class="i" title="${esc(t)}" aria-label="${esc(t)}">i</span>`;
 const maskAcc=no=>{no=String(no==null?'':no);return no?'••••'+no.slice(-4):''};
 function brsFacts(b){if(!b)return{accountNo:'',accountTail:'',accountMask:'',type:'',firm:'',bank:''};const no=b.accNumber||'';return{accountNo:no,accountTail:no.slice(-4),accountMask:maskAcc(no),type:typeCode(b.accType),firm:b.firm||'',bank:bankCode(b.bank)}}
 /** What an account held at the close of `asOf`, counted forward from the one balance-as-of
@@ -1263,39 +1266,39 @@ function bankChequesDlg(bankId){
 }
 const CATS={
  'Credit Cards':{dir:'out',due:5,prep:1,mode:'Online',var:1,party:'Card issuer (bank)',lockDir:1,partyList:'banks',bankOptional:1,name:m=>[m.issuer||'Credit Card',m.holder&&'('+m.holder+')',m.last4&&'•••• '+m.last4].filter(Boolean).join(' '),ref:m=>m.last4&&'•••• '+m.last4,
-  f:[['issuer','Issuing bank','text','ICICI, HDFC, SBI, Amex'],['holder','Card holder','text','PSM, SBA, PKR'],['last4','Card last 4 digits','last4'],['stmt','Statement date (day)','day'],['limit','Credit limit ₹','num'],['autodebit','Auto-debit set up?','yn']]},
+  f:[['issuer','Issuing bank','text','ICICI, HDFC, SBI, Amex'],['holder','Card holder','text','PSM, SBA, PKR'],['last4','Card last 4 digits','last4'],['stmt',['Statement date','Day of the month the card statement is generated.'],'day'],['limit','Credit limit ₹','num'],['autodebit','Auto-debit set up?','yn']]},
  'EMI':{dir:'out',due:5,prep:4,mode:'Autodebit',var:0,party:'Lender',name:m=>[m.lender,m.ltype,m.asset&&'– '+m.asset].filter(Boolean).join(' '),ref:m=>m.acno?maskAcc(m.acno):(m.last4&&'•••• '+m.last4),
   f:[['lender','Lender','text','KVB, ICICI, HDFC'],['ltype','Loan type','sel',['Home Loan','Property Loan','Car Loan','Business Loan','Godown Loan','Personal Loan','Other']],['asset','Property / vehicle financed','text'],['acno','Loan account number','text','the full number, as on the sanction letter'],['sanction','Sanctioned amount ₹','num'],['outstanding','Outstanding principal ₹','num'],['rate','Interest rate % p.a.','num'],['start','First EMI date','date'],['end','Last EMI date','date','end']]},
  'Rent':{dir:'out',due:5,prep:1,mode:'NEFT',var:0,party:'Landlord',name:m=>[m.premises||'Rent','rent'].join(' '),
-  f:[['premises','Premises / office','text','Hyderabad office, Chennai office'],['start','Lease start','date'],['end','Lease end','date','end'],['esc','Escalation %','num'],['nextinc','Next increment date','date'],['deposit','Security deposit paid ₹','num'],['tds','TDS deducted?','yn']]},
+  f:[['premises','Premises / office','text','Hyderabad office, Chennai office'],['start','Lease start','date'],['end','Lease end','date','end'],['esc',['Escalation %','How much the rent goes up at each renewal.'],'num'],['nextinc','Next increment date','date'],['deposit','Security deposit paid ₹','num'],['tds','TDS deducted?','yn']]},
  'Rent Receipt':{dir:'in',due:5,mode:'NEFT',var:0,party:'Tenant',name:m=>'Rent – '+(m.tenant||'Tenant')+(m.premises?' ('+m.premises+')':''),
-  f:[['tenant','Tenant name','text'],['premises','Property / location','text','Dabagardens, Jagadamba'],['base','Monthly rent excl. GST ₹','num'],['gst','GST charged?','yn'],['tdsp','TDS % deducted by tenant','num'],['start','Lease start','date'],['end','Lease end','date','end'],['esc','Escalation %','num'],['nextinc','Next increment date','date'],['deposit','Security deposit held ₹','num']]},
+  f:[['tenant','Tenant name','text'],['premises','Property / location','text','Dabagardens, Jagadamba'],['base','Monthly rent excl. GST ₹','num'],['gst','GST charged?','yn'],['tdsp',['TDS % deducted by tenant','The rate the tenant withholds before paying you.'],'num'],['start','Lease start','date'],['end','Lease end','date','end'],['esc',['Escalation %','How much the rent goes up at each renewal.'],'num'],['nextinc','Next increment date','date'],['deposit','Security deposit held ₹','num']]},
  'Maintenance':{dir:'out',due:5,prep:1,mode:'NEFT',var:0,party:'Association / society',name:m=>(m.unit||'Flat')+' maintenance',
   f:[['unit','Flat / unit','text','Flat 501 & 601'],['building','Building / complex','text']]},
  'Electricity':{dir:'out',due:15,prep:10,mode:'NEFT',var:1,party:'DISCOM',partyDef:'APEPDCL',name:m=>(m.discom||'APEPDCL')+' – '+(m.premises||'Service '+(m.svc||'')),ref:m=>m.svc,
-  f:[['svc','Service (consumer) number','text'],['premises','Premises / floor','text','BRBS 1st floor, Godown 2'],['consumer','Name on bill','text'],['discom','DISCOM','sel',['APEPDCL','APSPDCL','APCPDCL','TGSPDCL','TGNPDCL','Other']],['load','Connected load / category','text','LT-II commercial']]},
+  f:[['svc',['Service number','The consumer number printed on the electricity bill.'],'text'],['premises','Premises / floor','text','BRBS 1st floor, Godown 2'],['consumer','Name on bill','text'],['discom','DISCOM','sel',['APEPDCL','APSPDCL','APCPDCL','TGSPDCL','TGNPDCL','Other']],['load',['Connected load / category','As printed on the bill — the sanctioned load and the tariff category.'],'text','LT-II commercial']]},
  'Telephone':{dir:'out',due:19,prep:15,mode:'NEFT',var:1,party:'Provider',name:m=>(m.provider||'Phone')+' '+(m.number||''),ref:m=>m.number,
   f:[['number','Phone / account number','text'],['provider','Provider','sel',['BSNL','Airtel','Jio','Vi','ACT','Other']],['consumer','Name on bill','text'],['plan','Plan','text']]},
  'Statutory':{dir:'out',due:7,prep:6,mode:'Online',var:1,party:'Department',name:m=>(m.tax||'Statutory')+(m.reg?' – '+m.reg:''),
-  f:[['tax','Tax / filing','sel',['TDS','GST payment & 3B','GSTR-1','Professional Tax','Advance Tax','PF','ESI','Other']],['reg','Registration (GSTIN / TAN / PT no.)','text'],['form','Challan / return form','text','ITNS 281, PMT-06']]},
+  f:[['tax','Tax / filing','sel',['TDS','GST payment & 3B','GSTR-1','Professional Tax','Advance Tax','PF','ESI','Other']],['reg',['Registration number','GSTIN, TAN or PT number — whichever this filing uses.'],'text'],['form','Challan / return form','text','ITNS 281, PMT-06']]},
  'Club Bills':{dir:'out',due:5,prep:1,mode:'NEFT',var:1,party:'Club',partyDef:'Waltair Club',name:m=>(m.club||'Waltair Club')+' – '+(m.member||'')+(m.mno?' ('+m.mno+')':''),ref:m=>m.mno,
-  f:[['club','Club','text'],['member','Member name','text'],['mno','Membership no.','text'],['bill','Bill received around (day)','day']]},
+  f:[['club','Club','text'],['member','Member name','text'],['mno',['Membership number',''],'text'],['bill',['Bill received around','Day of the month the bill usually arrives.'],'day']]},
  'Chits':{dir:'out',due:5,prep:1,mode:'NEFT',var:0,party:'Chit company',name:m=>(m.company||'Chit')+(m.chitno?' – '+m.chitno:''),ref:m=>m.chitno,
-  f:[['company','Chit company','text'],['chitno','Chit / group no.','text'],['value','Chit value ₹','num'],['inst','Total instalments','num'],['paid','Instalments paid so far','num'],['end','Last instalment date','date','end'],['prized','Prized (bid) already?','yn']]},
+  f:[['company','Chit company','text'],['chitno',['Chit / group number',''],'text'],['value','Chit value ₹','num'],['inst','Total instalments','num'],['paid','Instalments paid so far','num'],['end','Last instalment date','date','end'],['prized',['Prized already?','Whether this chit has already been bid for and the amount taken.'],'yn']]},
  'Interest':{dir:'out',due:1,prep:1,mode:'NEFT',var:1,party:'Lender',name:m=>'Interest – '+(m.lender||'unsecured loan'),
   f:[['lender','Lender name','text'],['principal','Principal ₹','num'],['rate','Interest rate % p.a.','num'],['tds','TDS on interest?','yn'],['since','Loan taken on','date']]},
  'OD Interest':{dir:'out',due:31,prep:28,mode:'NEFT',var:1,party:'Bank',name:m=>'OD interest – '+(m.bank||''),
-  f:[['bank','Bank','text'],['odlimit','OD / CC limit ₹','num'],['rate','Interest rate % p.a.','num'],['renew','Limit renewal date','date']]},
+  f:[['bank','Bank','text'],['odlimit',['OD / CC limit ₹','The overdraft or cash-credit limit sanctioned on this account.'],'num'],['rate','Interest rate % p.a.','num'],['renew','Limit renewal date','date']]},
  'Life Insurance':{dir:'out',due:28,freq:'yearly',mode:'Online',var:0,party:'Insurer',name:m=>[m.insurer,m.plan,m.insured&&'– '+m.insured].filter(Boolean).join(' '),ref:m=>m.polno?maskAcc(m.polno):(m.last4&&'•••• '+m.last4),
   f:[['insurer','Insurer','text','LIC of India, HDFC Life'],['plan','Plan name','text'],['insured','Life insured','text'],['polno','Policy number','text','the full policy number'],['sa','Sum assured ₹','num'],['nominee','Nominee','text'],['ppt','Last premium date','date','end'],['maturity','Maturity date','date']]},
  'Health Insurance':{dir:'out',due:25,freq:'yearly',mode:'Online',var:0,party:'Insurer',name:m=>[m.insurer||'Health insurance',m.insured&&'– '+m.insured].filter(Boolean).join(' '),ref:m=>m.polno?maskAcc(m.polno):(m.last4&&'•••• '+m.last4),
   f:[['insurer','Insurer','text'],['insured','Persons covered','text'],['polno','Policy number','text','the full policy number'],['sa','Sum insured ₹','num'],['renew','Policy end date','date']]},
  'Vehicle Insurance':{dir:'out',due:27,freq:'yearly',mode:'Online',var:0,party:'Insurer',name:m=>[m.vehicle,m.regno,m.owner&&'– '+m.owner].filter(Boolean).join(' '),
-  f:[['regno','Registration no.','text','AP39 DZ 1234'],['vehicle','Make / model','text'],['owner','Registered owner','text'],['insurer','Insurer','text'],['cover','Cover','sel',['Comprehensive','Own damage','Third party']],['idv','IDV ₹','num'],['renew','Policy end date','date']]},
+  f:[['regno','Registration no.','text','AP39 DZ 1234'],['vehicle','Make / model','text'],['owner','Registered owner','text'],['insurer','Insurer','text'],['cover','Cover','sel',['Comprehensive','Own damage','Third party']],['idv',['IDV ₹','Insured Declared Value — the cover amount for the vehicle.'],'num'],['renew','Policy end date','date']]},
  'Property Tax':{dir:'out',due:30,freq:'yearly',months:[4],mode:'Online',var:0,party:'Municipal body',partyDef:'GVMC',name:m=>'Property tax – '+(m.property||m.asn||''),ref:m=>m.asn,
   f:[['asn','Assessment number','text'],['property','Property','text'],['owner','Owner name','text'],['address','Address','text'],['half','Paying half-yearly?','yn']]},
  'Follow-up':{dir:'task',due:1,prep:1,mode:'',var:0,party:'Responsible person',name:m=>m.task||'',
-  f:[['task','What has to be done','text'],['who','Who does it','text'],['proof','Proof / output','text','Mail sent, Tally entry, signed register']]},
+  f:[['task','What has to be done','text'],['who','Who does it','text'],['proof',['Proof / output','What the task leaves behind — a receipt, a filed return, an acknowledgement.'],'text','Mail sent, Tally entry, signed register']]},
 };
 const REFK={Electricity:'svc',Telephone:'number','Club Bills':'mno','Property Tax':'asn',Chits:'chitno'};
 const metaFill=(m,i)=>{m=m||{};const r={...m};if(!i)return r;if(REFK[i.cat]&&i.ref&&!r[REFK[i.cat]])r[REFK[i.cat]]=i.ref;
@@ -1303,14 +1306,14 @@ const metaFill=(m,i)=>{m=m||{};const r={...m};if(!i)return r;if(REFK[i.cat]&&i.r
   if(l4&&!r.last4)r.last4=l4[1];if(i.end&&!r.end)r.end=i.end;return r};
 function catFields(cat,m,isNew){
   const p=CATS[cat];if(!p)return'<p class="small mute">No extra details for this category. Pick a listed category to get its questions.</p>';
-  return`<h3 style="margin-top:4px">${esc(cat)} details</h3><div class="form">${p.f.map(([k,l,t,x,e])=>{const v=m[k]??'';const n='m_'+k;
-    if(t==='sel')return`<label>${l}<span class="req">*</span><input name="${n}" list="dl_${n}" value="${esc(v)}" required></label><datalist id="dl_${n}">${x.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
-    if(t==='yn')return`<label>${l}<span class="req">*</span><select name="${n}" required><option value=""></option><option${v==='Yes'?' selected':''}>Yes</option><option${v==='No'?' selected':''}>No</option></select></label>`;
-    if(t==='last4')return`<label>${l}<span class="req">*</span><input name="${n}" value="${esc(v)}" required maxlength="4" pattern="(\\d{4}|XX\\d{2})" inputmode="numeric" placeholder="1234"></label>`;
-    if(t==='day')return`<label>${l}<span class="req">*</span><input type="number" min="1" max="31" name="${n}" value="${esc(v)}" required></label>`;
-    if(t==='num')return`<label>${l}<span class="req">*</span><input type="number" step="0.01" name="${n}" value="${esc(v)}" required></label>`;
-    if(t==='date')return`<label>${l}<span class="req">*</span><input type="date" name="${n}" value="${esc(v)}" required></label>`;
-    return`<label>${l}<span class="req">*</span><input name="${n}" value="${esc(v)}" required${x?` placeholder="${esc(x)}"`:''}></label>`}).join('')}</div>`;
+  return`<h3 style="margin-top:4px">${esc(cat)} details</h3><div class="form">${p.f.map(([k,l,t,x,e])=>{const v=m[k]??'';const n='m_'+k;const ln=Array.isArray(l)?l[0]:l,lh=Array.isArray(l)?l[1]:'';const lbl=ln+'<span class="req">*</span>'+(lh?info(lh):'');
+    if(t==='sel')return`<label>${lbl}<input name="${n}" list="dl_${n}" value="${esc(v)}" required></label><datalist id="dl_${n}">${x.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`;
+    if(t==='yn')return`<label>${lbl}<select name="${n}" required><option value=""></option><option${v==='Yes'?' selected':''}>Yes</option><option${v==='No'?' selected':''}>No</option></select></label>`;
+    if(t==='last4')return`<label>${lbl}<input name="${n}" value="${esc(v)}" required maxlength="4" pattern="(\\d{4}|XX\\d{2})" inputmode="numeric" placeholder="1234"></label>`;
+    if(t==='day')return`<label>${lbl}<input type="number" min="1" max="31" name="${n}" value="${esc(v)}" required></label>`;
+    if(t==='num')return`<label>${lbl}<input type="number" step="0.01" name="${n}" value="${esc(v)}" required></label>`;
+    if(t==='date')return`<label>${lbl}<input type="date" name="${n}" value="${esc(v)}" required></label>`;
+    return`<label>${lbl}<input name="${n}" value="${esc(v)}" required${x?` placeholder="${esc(x)}"`:''}></label>`}).join('')}</div>`;
 }
 function applyPreset(cat,force){
   const p=CATS[cat],F=$('#dlgForm');if(!F)return;
@@ -1352,19 +1355,19 @@ function itemDlg(id,readOnly){
   const known=Object.keys(CATS),other=[...new Set(Object.values(S.items).map(x=>x.cat))].filter(c=>!known.includes(c)).sort();
   const firms=[...new Set(Object.values(S.items).flatMap(x=>(x.firm||'').split(/,\s*/)).filter(Boolean))].sort();
   const bodyInner=`<h2>${id?readOnly?'View entry':'Edit entry':'New schedule entry'}</h2>
-  <div class="form"><label class="full">Category — pick this first; the questions below change to suit it<select name="cat" id="catSel" required><option value="">— Select category —</option>${[...known,...other].map(c=>`<option value="${esc(c)}"${i.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
+  <div class="form"><label class="full">Category${info('Pick this first — the questions below change to suit the category.')}<select name="cat" id="catSel" required><option value="">— Select category —</option>${[...known,...other].map(c=>`<option value="${esc(c)}"${i.cat===c?' selected':''}>${esc(c)}</option>`).join('')}</select></label></div>
   <div id="catBox" class="card" style="margin:14px 0;background:var(--soft);border:0">${i.cat?catFields(i.cat,S.dm):'<p class="small mute">Pick a category to see the questions for it.</p>'}</div>
   <h3>Schedule &amp; payment</h3><div class="form">
-  <label class="full">Name<span class="req">*</span><input name="name" id="itemName" value="${esc(i.name)}"${id?' data-touched="1"':''} required placeholder="Written for you from the details above — edit it if you like"></label>
-  <label>Type<select name="dir"><option value="out"${i.dir==='out'?' selected':''}>Payment</option><option value="in"${i.dir==='in'?' selected':''}>Receipt</option><option value="task"${i.dir==='task'?' selected':''}>Follow-up task</option></select></label>
-  <label>Firm<span class="req">*</span><input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${partyControl(i.cat,i.party,{required:true})}</label>
-  <label id="fBank">Bank account<span class="req">*</span><input name="bank" list="banks" value="${esc(i.bank)}"></label><label id="fMode">Mode<span class="req">*</span><input name="mode" list="modes" value="${esc(i.mode)}"></label>
-  <label>Frequency<select name="freq">${[['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']].map(([k,v])=>`<option value="${k}"${i.freq===k?' selected':''}>${v}</option>`).join('')}</select></label>
-  <label id="fMonths">Months (e.g. 3 or 3,6,9,12)<span class="req">*</span><input name="months" value="${esc((i.months||[]).join(','))}"></label>
-  <label>Due day (31 = month end)<span class="req">*</span><input type="number" min="1" max="31" name="due" value="${esc(i.due)}" required></label><label id="fPrep">Prepare cheque on day<span class="req">*</span> <span class="small mute">(the day you start the payment, so it reaches them by the due day)</span><input type="number" min="1" max="31" name="prep" value="${esc(i.prep)}"></label>
-  <label id="fAmt">Fixed amount ₹<span class="req">*</span> <span class="small mute">(or fill the estimate instead, for an as-per-bill entry)</span><input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">Your estimate ₹ <span class="small mute">(for as-per-bill entries)</span><input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
+  <label class="full">Name<span class="req">*</span>${info('Written for you from the answers above. Edit it if your team calls it something else.')}<input name="name" id="itemName" value="${esc(i.name)}"${id?' data-touched="1"':''} required placeholder="Written for you from the details above — edit it if you like"></label>
+  <label>Type${info('Payment is money going out. Receipt is money coming in. A follow-up task has no money attached.')}<select name="dir"><option value="out"${i.dir==='out'?' selected':''}>Payment</option><option value="in"${i.dir==='in'?' selected':''}>Receipt</option><option value="task"${i.dir==='task'?' selected':''}>Follow-up task</option></select></label>
+  <label>Firm<span class="req">*</span>${info('Which of your firms this entry belongs to.')}<input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${info('Who you pay, or who pays you.')}${partyControl(i.cat,i.party,{required:true})}</label>
+  <label id="fBank">Bank account<span class="req">*</span>${info('The account the money leaves from, or arrives in.')}<input name="bank" list="banks" value="${esc(i.bank)}"></label><label id="fMode">Mode<span class="req">*</span>${info('How it is paid — NEFT, cheque, auto-debit or online.')}<input name="mode" list="modes" value="${esc(i.mode)}"></label>
+  <label>Frequency${info('How often it repeats.')}<select name="freq">${[['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']].map(([k,v])=>`<option value="${k}"${i.freq===k?' selected':''}>${v}</option>`).join('')}</select></label>
+  <label id="fMonths">Payment month<span class="req">*</span>${info('Which month the payment falls in — 4 means April. For quarterly or half-yearly, list each one: 3,6,9,12.')}<input name="months" value="${esc((i.months||[]).join(','))}"></label>
+  <label>Due day<span class="req">*</span>${info('The day of the month the money must reach them. A day the month does not have becomes the month end, so 31 in February is the 28th.')}<input type="number" min="1" max="31" name="due" value="${esc(i.due)}" required></label><label id="fPrep">Prepare cheque on day<span class="req">*</span>${info('The day you start the payment — write the cheque, set up the transfer — so it reaches them by the due day.')}<input type="number" min="1" max="31" name="prep" value="${esc(i.prep)}"></label>
+  <label id="fAmt">Fixed amount ₹<span class="req">*</span>${info('Use this when the amount is the same every time. For a bill that changes, leave it blank and fill Your estimate instead.')}<input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">Your estimate ₹${info('For an as-per-bill entry — roughly what to expect, so the fund planner can allow for it.')}<input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
   ${S.isAdmin?'':'<p class="small mute full">Saving sends this for Admin approval — it will show as Needs review until an Admin confirms it.</p>'}
-  <label class="full">Notes / standing instructions<span class="req">*</span><textarea name="notes" rows="2" required>${esc(i.notes)}</textarea></label></div>
+  <label class="full">Notes<span class="req">*</span>${info('Standing instructions, reference numbers, anything the next person needs to know.')}<textarea name="notes" rows="2" required>${esc(i.notes)}</textarea></label></div>
   <datalist id="firms">${firms.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><datalist id="modes">${MODES.map(x=>`<option value="${x}">`).join('')}</datalist>${banksList()}
   ${id?`${(i.hist&&i.hist.length)?`<h3 style="margin-top:16px">Approval history</h3><ul class="list small">${i.hist.slice().reverse().map(h=>`<li>${esc(new Date(h.at).toLocaleString())} — ${esc(h.by)}: ${h.status==='review'?'sent for approval':h.status==='active'?'approved (Active)':h.status==='delete'?'requested deletion':'set to '+esc(h.status)}</li>`).join('')}</ul>`:''}<h3 style="margin-top:16px">History</h3>${logsFor(id).length?logTable(logsFor(id).slice(0,12).map(l=>[l._id,l])):'<p class="small mute">Nothing recorded yet.</p>'}`:''}`;
   const body=readOnly?`<fieldset disabled style="border:0;padding:0;margin:0">${bodyInner}</fieldset>`:bodyInner;
