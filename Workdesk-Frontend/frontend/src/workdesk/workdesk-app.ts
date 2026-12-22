@@ -89,7 +89,7 @@ function expected(it,id){
   const byPer={};L.forEach(l=>{byPer[l.per]=(byPer[l.per]||0)+ +l.amt});
   const ps=Object.keys(byPer).sort().reverse().slice(0,3);
   if(ps.length)return{v:ps.reduce((s,p)=>s+byPer[p],0)/ps.length,basis:'Avg of last '+ps.length+' bill'+(ps.length>1?'s':''),est:1};
-  if(it.est)return{v:+it.est,basis:'Your estimate',est:1};
+  if(it.est)return{v:+it.est,basis:'As per bill',est:1};
   return{v:0,basis:'No estimate',est:1,none:1};
 }
 function occ(y,m){
@@ -191,6 +191,14 @@ function bankSelect(id,sel,{required=false,empty='— Account —'}={}){
   const bs=brsBanks(),cur=sel||'',match=bs.find(b=>b.id===cur)||bs.find(b=>b.bank===cur);
   return`<select name="bank" id="${id}"${required?' required':''}><option value=""${match?'':' selected'}>${esc(empty)}</option>${bs.map(b=>`<option value="${esc(b.id)}"${match&&b.id===match.id?' selected':''}>${esc(bankLabel(b))}${b.firm?' · '+esc(b.firm):''}</option>`).join('')}${cur&&!match?`<option value="${esc(cur)}" selected>${esc(cur)} (unregistered)</option>`:''}</select>`;
 }
+/* Master schedule picker: reads "firm - type - account number", but the option VALUE stays the canonical
+ * bankLabel so entries already saved keep matching and bankFor still resolves them. */
+function bankItemSelect(cur){const bs=brsBanks(),v=cur==null?'':String(cur),known=bs.some(b=>bankLabel(b)===v);
+  const txt=b=>[b.firm,typeCode(b.accType),b.accNumber].filter(Boolean).join(' - ')||bankLabel(b);
+  return`<select name="bank"><option value=""${v?'':' selected'}>— Select account —</option>`
+    +bs.map(b=>`<option value="${esc(bankLabel(b))}"${bankLabel(b)===v?' selected':''}>${esc(txt(b))}</option>`).join('')
+    +(v&&!known?`<option value="${esc(v)}" selected>${esc(v)} — not in the list</option>`:'')+`</select>`;
+}
 /** Trigger a client-side file download (used by the monthly backup pack). */
 function saveFile(content,name,type){const b=new Blob([content],{type:type||'text/plain'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 /** Monthly backup pack: one self-contained, printable HTML file holding the bank reconciliation
@@ -219,7 +227,9 @@ function pendingLogs(){return Object.entries(S.logs).filter(([,l])=>l.status==='
 // Account numbers run ~16 digits; show only the last 4, the rest masked with bullets (••••••••1234).
 /* A beginner hint on a field label. Native title tooltip, so no JS and no popover code.
  * ponytail: title tooltips do not show on touch — swap for a click popover if the desk goes to tablets. */
-const info=t=>`<span class="ihelp" title="${esc(t)}" aria-label="${esc(t)}">i</span>`;
+// data-help, NOT data-tip: the app-wide [data-tip]::after tooltip in styles.css (0.3s delay, clipped
+// inside dialogs) would otherwise fire a second time on top of our floating .wd-tip bubble.
+const info=t=>`<span class="ihelp" tabindex="0" data-help="${esc(t)}" aria-label="${esc(t)}">i</span>`;
 const maskAcc=no=>{no=String(no==null?'':no);return no?'••••'+no.slice(-4):''};
 function brsFacts(b){if(!b)return{accountNo:'',accountTail:'',accountMask:'',type:'',firm:'',bank:''};const no=b.accNumber||'';return{accountNo:no,accountTail:no.slice(-4),accountMask:maskAcc(no),type:typeCode(b.accType),firm:b.firm||'',bank:bankCode(b.bank)}}
 /** What an account held at the close of `asOf`, counted forward from the one balance-as-of
@@ -344,7 +354,16 @@ V.dashboard=()=>{
   const od=out.filter(o=>o.st==='overdue'||o.st==='partial'&&o.due<T);
   const wk=addD(T,7),next=occRange(T,wk).filter(o=>o.it.dir!=='in'&&o.st!=='done'&&o.st!=='skipped');
   const n7=next.filter(o=>o.it.dir==='out').reduce((s,o)=>s+o.left,0);
-  const pend=O.filter(o=>o.it.dir==='task'&&o.st!=='done'&&o.st!=='skipped'&&o.due<=T).length;
+  // Top cards are cumulative, not for the browsed month: Paid/Received sum every recorded entry; To be
+  // paid/received and the task count are everything still open as of today, over occRange's reach (~1yr).
+  // ponytail: 370-day outstanding window; widen if real dues age past a year.
+  const LG=Object.values(S.logs);
+  const paidAll=LG.filter(l=>l.dir==='out'&&l.kind!=='skip').reduce((s,l)=>s+(+l.amt||0),0);
+  const recvAll=LG.filter(l=>l.dir==='in'&&l.kind!=='skip').reduce((s,l)=>s+(+l.amt||0),0);
+  const openO=occRange(addD(T,-370),T).filter(o=>o.st!=='done'&&o.st!=='skipped');
+  const outstOut=openO.filter(o=>o.it.dir==='out').reduce((s,o)=>s+o.left,0);
+  const outstIn=openO.filter(o=>o.it.dir==='in').reduce((s,o)=>s+o.left,0);
+  const pendAll=openO.filter(o=>o.it.dir==='task'&&o.due<=T).length;
   const cur=y===T.getFullYear()&&m===T.getMonth();
   const byBank={};out.forEach(o=>{const k=o.it.bank||'Account not set';byBank[k]=byBank[k]||{o:0,i:0};byBank[k].o+=o.left});inn.forEach(o=>{const k=o.it.bank||'Account not set';byBank[k]=byBank[k]||{o:0,i:0};byBank[k].i+=o.left});
   const banks=Object.entries(byBank).filter(([,v])=>v.o||v.i).sort((a,b)=>b[1].o-a[1].o);
@@ -356,14 +375,14 @@ V.dashboard=()=>{
     <h1><span class="slab">${inrS(lOut)}</span> still to pay in ${MN[m]}${cur?`, ${inrS(n7)} of it due in the next 7 days`:''}.</h1>
     <p class="mute">${out.length} scheduled payments, ${inn.length} expected receipts. ${od.length?`<b style="color:var(--bad)">${od.length} overdue (${inrS(od.reduce((s,o)=>s+o.left,0))}).</b>`:'Nothing overdue.'}</p>
    </div>
-   <div class="dashhd-act">${cur?'':'<button class="sm" data-a="mnow">This month</button>'}<button class="pri" data-a="rec">+ Add entry</button></div>
+   <div class="dashhd-act">${cur?'':'<button class="sm" data-a="mnow">This month</button>'}<button class="pri" data-a="pickpay">+ Record a payment</button></div>
   </div>
   <div class="kpis dashkpi">
-   <div class="kpi k-pay"><span>To be paid</span><b>${inrS(lOut)}</b></div>
-   <div class="kpi k-paid"><span>Paid</span><b>${inrS(pOut)}</b></div>
-   <div class="kpi k-recv"><span>To be received</span><b style="color:var(--in)">${inrS(lIn)}</b></div>
-   <div class="kpi k-got"><span>Received</span><b style="color:var(--in)">${inrS(gIn)}</b></div>
-   <div class="kpi k-task"><span>Pending tasks as on date</span><b>${pend}</b></div>
+   <div class="kpi k-pay"><span>To be paid</span><b>${inrS(outstOut)}</b></div>
+   <div class="kpi k-paid"><span>Paid</span><b>${inrS(paidAll)}</b></div>
+   <div class="kpi k-recv"><span>To be received</span><b style="color:var(--in)">${inrS(outstIn)}</b></div>
+   <div class="kpi k-got"><span>Received</span><b style="color:var(--in)">${inrS(recvAll)}</b></div>
+   <div class="kpi k-task"><span>Pending tasks as on date</span><b>${pendAll}</b></div>
   </div>
   <div class="grid21" style="margin:20px 0"><div class="card calcard">${calHeader(y,m)}${calHtml}</div><div class="card daypanel" id="dayPanel">${calPanel(y,m,byDue,byPrep)}</div></div>
   <div class="card" style="margin:0 0 20px"><h2 style="margin:0 0 6px">Spend by category</h2><p class="small mute" style="margin:0 0 8px">Share of this month's scheduled payments. Variable bills count at their estimate.</p>${pie(cats)}</div>
@@ -435,14 +454,18 @@ function delTask(id){return saveTasks((S.set.tasks||[]).filter(x=>x.id!==id))}
 function toggleTask(id){const list=[...(S.set.tasks||[])],t=list.find(x=>x.id===id);if(!t||t.owner!==S.me)return;t.done=!t.done;saveTasks(list)}
 // One-time nudge (not per render): on load, push due/overdue open tasks to the alert bell.
 function remindTasks(){const t=ymd(T),due=openTasks().filter(x=>x.date<=t);if(due.length)notify(`${due.length} personal task${due.length>1?'s':''} due or overdue: ${due.slice(0,3).map(x=>x.title).join(', ')}${due.length>3?'…':''}`,'warn')}
+// On load: scheduled payments/receipts of THIS month still open — a nudge that runs from the 1st of the
+// month up to each due date (due>=today). Paid/received or skipped drop out; once the due date passes it
+// becomes the overdue alert instead. Mirrors remindTasks/remindCheques on the bell.
+function remindDues(){const y=T.getFullYear(),m=T.getMonth(),due=occ(y,m).filter(o=>o.it.dir!=='task'&&o.st!=='done'&&o.st!=='skipped'&&o.due>=T).sort((a,b)=>a.due-b.due);if(due.length)notify(`${due.length} scheduled ${due.length>1?'items':'item'} due this month: ${due.slice(0,3).map(o=>o.it.name+' ('+dd(o.due)+')').join(', ')}${due.length>3?'…':''}`,'warn')}
 function taskDlg(id,presetDate){
   if(!S.canEdit){alertMsg('You have view-only access, so tasks cannot be saved.');return}
   const t=id?(S.set.tasks||[]).find(x=>x.id===id):null;
   const v=t||{title:'',date:presetDate||ymd(T),note:''};
   const body=`<h2>${id?'Edit task':'New task'}</h2><p class="small mute">A personal reminder for you (${esc(S.me||'you')}). It shows on your calendar and the alert bell — it is not a payment and never touches balances.</p>
-  <div class="form"><label class="full">Task<input name="title" value="${esc(v.title)}" placeholder="e.g. Call KVB about the OD renewal" required></label>
-  <label>Date<input type="date" name="date" value="${esc(v.date)}" required></label>
-  <label class="full">Note<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label></div>`;
+  <div class="form"><label class="full">Task${info('What to remind yourself to do. Example: Call KVB about the OD renewal.')}<input name="title" value="${esc(v.title)}" placeholder="e.g. Call KVB about the OD renewal" required></label>
+  <label>Date${info('The day this reminder should pop up. Example: 22 Dec 2026.')}<input type="date" name="date" value="${esc(v.date)}" required></label>
+  <label class="full">Note${info('Any extra detail for the reminder. Optional.')}<textarea name="note" rows="2">${esc(v.note||'')}</textarea></label></div>`;
   openDlg(body,`${id?'<button value="del" class="sm" style="margin-right:auto" formnovalidate>Delete</button>':''}<button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri">Save task</button>`,async(b,fd)=>{
     if(b==='del')return confirmDel('this task',()=>delTask(id));
     if(!fd.title.trim()){alertMsg('Add a task title.');return false}
@@ -486,9 +509,6 @@ function logList(E){if(!E.length)return'<p class="mute small">No entries.</p>';
     const meta=[...new Set([it?.party,l.bank||it?.bank,l.mode,l.ref,l.firm||it?.firm].filter(Boolean))].join(' · ');
     const tags=`${l.kind==='part'?'<span class="pill part">Part</span>':l.kind==='skip'?'<span class="pill">Skipped</span>':''}${l.status==='pending'?'<span class="pill">Pending</span>':''}`;
     return`<li class="drow" title="${esc((it?it.name:l.desc||'Entry')+' — '+meta)}"><span class="t"><b>${esc(it?it.name:l.desc||'Entry')}</b><small>${tags}${catChip(it?.cat)}${esc(meta)}</small></span><span class="num${inD?' in':''}">${amt}<br><button class="sm" type="button" data-a="editlog" data-k="${esc(k)}">Edit</button></span></li>`}).join('')}</ul>`}
-/* Registered accounts only. Anything typed into the old free-text field is not offered again —
- * if it should be choosable, add the account under Admin. */
-const bankOpts=()=>brsBanks().map(bankLabel).filter(Boolean).sort();
 // Curated bank master for the Add/Edit bank-account dropdown — keeps the field a fixed list (no free text).
 const BANKS=['AU Small Finance Bank','Axis Bank','Bandhan Bank','Bank of Baroda','Bank of India','Bank of Maharashtra','Canara Bank','Central Bank of India','City Union Bank','CSB Bank','DCB Bank','Dhanlaxmi Bank','Federal Bank','HDFC Bank','ICICI Bank','IDBI Bank','IDFC First Bank','Indian Bank','Indian Overseas Bank','IndusInd Bank','Jammu & Kashmir Bank','Karnataka Bank','Karur Vysya Bank','Kotak Mahindra Bank','Punjab & Sind Bank','Punjab National Bank','RBL Bank','South Indian Bank','State Bank of India','Tamilnad Mercantile Bank','UCO Bank','Union Bank of India','Yes Bank'];
 
@@ -500,14 +520,14 @@ function bankDlg(id){
   const bankOpts=[...new Set([...BANKS,v.bank].filter(Boolean))].sort();
   const body=`<h2>${id?'Edit bank account':'Add bank account'}</h2>
   <div class="form">
-  <label class="full">Bank<select name="bank" required><option value="">— Select bank —</option>${bankOpts.map(bk=>`<option value="${esc(bk)}"${v.bank===bk?' selected':''}>${esc(bk)}</option>`).join('')}</select></label>
-  <label>Branch<input name="branch" value="${esc(v.branch)}" placeholder="Dabagardens, Jagadamba"></label>
-  <label>Account number<input name="accNumber" value="${esc(v.accNumber)}" required inputmode="numeric" pattern="[0-9]{6,18}" maxlength="18" placeholder="6–18 digits" title="6 to 18 digits"></label>
-  <label>Type<select name="accType">${['Savings','Current','Overdraft (OD)','Cash Credit (CC)','Loan','Term Deposit','Escrow'].map(t=>`<option value="${esc(t)}"${v.accType===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
-  <label>Firm<input name="firm" value="${esc(v.firm)}" list="firms" placeholder="Firm this account belongs to"></label>
-  <label>OD / CC limit ₹<input type="number" step="0.01" name="odLimit" value="${esc(v.odLimit)}"></label>
-  <label>Balance ₹ <span class="small mute">(closing figure — opening balances for any period are counted forward from this)</span><input type="number" step="0.01" name="balance" value="${esc(v.balance)}" required></label>
-  <label>As of<input type="date" name="balanceAsOf" value="${esc(v.balanceAsOf)}" required></label>
+  <label class="full">Bank${info('The bank this account is with. Example: Karur Vysya Bank.')}<select name="bank" required><option value="">— Select bank —</option>${bankOpts.map(bk=>`<option value="${esc(bk)}"${v.bank===bk?' selected':''}>${esc(bk)}</option>`).join('')}</select></label>
+  <label>Branch${info('The branch name. Example: Dabagardens, Jagadamba.')}<input name="branch" value="${esc(v.branch)}" placeholder="Dabagardens, Jagadamba"></label>
+  <label>Account number${info('The full account number, 6 to 18 digits.')}<input name="accNumber" value="${esc(v.accNumber)}" required inputmode="numeric" pattern="[0-9]{6,18}" maxlength="18" placeholder="6–18 digits" title="6 to 18 digits"></label>
+  <label>Type${info('Current, OD, CC, Loan and so on.')}<select name="accType">${['Savings','Current','Overdraft (OD)','Cash Credit (CC)','Loan','Term Deposit','Escrow'].map(t=>`<option value="${esc(t)}"${v.accType===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  <label>Firm${info('Which of your firms owns this account.')}<input name="firm" value="${esc(v.firm)}" list="firms" placeholder="Firm this account belongs to"></label>
+  <label>OD / CC limit ₹${info('The sanctioned limit, if this is an OD or CC account. Example: 2500000.')}<input type="number" step="0.01" name="odLimit" value="${esc(v.odLimit)}"></label>
+  <label>Balance ₹${info('The closing balance on the As-of date. Later opening balances are counted forward from this.')} <span class="small mute">(closing figure — opening balances for any period are counted forward from this)</span><input type="number" step="0.01" name="balance" value="${esc(v.balance)}" required></label>
+  <label>As of${info('The date that balance is true for. Example: 22 Dec 2026.')}<input type="date" name="balanceAsOf" value="${esc(v.balanceAsOf)}" required></label>
   </div><datalist id="firms">${firms.map(f=>`<option value="${esc(f)}">`).join('')}</datalist>`;
   openDlg(body,`${id?'<button value="del" class="sm" style="margin-right:auto" formnovalidate>Delete</button>':''}<button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri">Save</button>`,async(bt,fd)=>{
     const banks=[...brsBanks()];
@@ -634,7 +654,7 @@ function stmtAcctOpts(date){
 function stmtFactsLine(b){return b?[esc(b.bank),esc(b.branch),esc(b.firm),esc(b.accType)].filter(Boolean).join(' · '):''}
 // One editable account+balance row. "+ Add row" appends more of these for the same day.
 function stmtRowHtml(date){
-  return`<div class="stmtrow"><div class="stmtrow-main"><select class="stmtAcctIn" aria-label="Account number"><option value="">— Account number —</option>${stmtAcctOpts(date)}</select><label class="stmtbal">Balance as per statement ₹<input type="number" step="0.01" class="stmtValIn" placeholder="Closing balance"></label></div><div class="stmtrow-facts small mute"></div></div>`;
+  return`<div class="stmtrow"><div class="stmtrow-main"><select class="stmtAcctIn" aria-label="Account number"><option value="">— Account number —</option>${stmtAcctOpts(date)}</select><label class="stmtbal">Balance as per statement ₹${info('The closing balance from that account statement. Once saved it becomes the opening and closing for the day.')}<input type="number" step="0.01" class="stmtValIn" placeholder="Opening balance"></label></div><div class="stmtrow-facts small mute"></div></div>`;
 }
 // Accounts already entered for the date — shown locked, since the figure has become the day's opening / closing.
 function stmtLockedHtml(date){
@@ -652,7 +672,7 @@ function stmtDlg(to){
   const date=to&&to<=ymd(T)?to:ymd(T);
   const body=`<h2>Balance as per statement <span class="small mute" style="font-weight:600">· ${dd(T)} ${T.getFullYear()}</span></h2>
   <p class="small mute">Pick the statement date, then add each account's closing balance from its own bank statement. Selecting an account number fills in its bank, branch, firm and type from Admin. A balance once saved <b>cannot be changed</b> — it becomes that day's opening / closing. Use <b>+ Add row</b> to enter more accounts for the same day.</p>
-  <div class="form"><label>Statement date<input type="date" id="stmtDate" value="${esc(date)}" max="${esc(ymd(T))}"></label></div>
+  <div class="form"><label>Statement date${info('The date on the bank statement you are entering. Cannot be in the future.')}<input type="date" id="stmtDate" value="${esc(date)}" max="${esc(ymd(T))}"></label></div>
   <div id="stmtLocked">${stmtLockedHtml(date)}</div>
   <div id="stmtRows">${stmtRowHtml(date)}</div>
   <p style="margin:10px 0 0"><button type="button" class="sm" data-a="stmtAddRow">+ Add row</button></p>`;
@@ -757,7 +777,7 @@ V.schedule=()=>{
   <label>Search<input id="fq" value="${esc(f.q)}" placeholder="Name, payee, account, ref…"></label>
   ${details.length?`<label>${esc(f.cat)} no. / account<select id="fdetail"><option value="">All</option>${details.map(d=>`<option value="${esc(d)}"${f.detail===d?' selected':''}>${esc(d)}</option>`).join('')}</select></label>`:''}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Category</th><th>Firm</th><th>Account · mode</th><th>Due</th><th class="num">Amount</th><th class="num">Dues now</th><th></th></tr></thead><tbody>
-  ${L.map(([id,i])=>`<tr class="rowclick" data-a="view" data-k="item:${esc(id)}"><td><b>${esc(i.name)}</b>${i.status!=='active'?` <span class="pill rev">${i.status==='review'?'Needs review':i.status==='delete'?'Pending deletion':'Closed'}</span>`:''}${i.party?`<br><span class="small mute">${esc(i.party)}</span>`:''}${i.ref?`<br><span class="small mute">${esc(i.ref)}</span>`:''}</td><td>${esc(i.cat)}${i.dir==='in'?' <span class="pill in">In</span>':''}</td><td>${esc(i.firm)}</td><td>${esc([i.bank,i.mode].filter(Boolean).join(' · '))}</td><td>${i.freq==='monthly'?'Day '+esc(i.due):esc(fq[i.freq]||i.freq)+': '+esc(i.due)+' '+(i.months||[]).map(x=>MN[x-1]?.slice(0,3)).join(', ')}${i.prep&&i.freq==='monthly'&&i.dir==='out'?`<br><span class="small mute">prepare ${esc(i.prep)}</span>`:''}</td><td class="num">${i.amt!=null&&i.amt!==''?inr(i.amt):i.dir==='task'?'':`<span class="small mute">As per bill${i.est?'<br>est. '+inr(i.est):''}</span>`}</td><td class="num">${dueMap[id]?`<b style="color:${dueMap[id].overdue?'var(--bad)':'var(--ink)'}">${inr(dueMap[id].amt)}</b><br><span class="small mute">${dueMap[id].overdue?'overdue ':'due '}${dd(dueMap[id].due)}</span>`:'<span class="mute">—</span>'}</td><td><button class="sm" type="button" data-a="view" data-k="item:${id}">View</button> <button class="sm" type="button" data-a="edititem" data-k="${id}">Edit</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  ${L.map(([id,i])=>`<tr class="rowclick" data-a="view" data-k="item:${esc(id)}"><td><b>${esc(i.name)}</b>${i.status!=='active'?` <span class="pill rev">${i.status==='review'?'Needs review':i.status==='delete'?'Pending deletion':'Closed'}</span>`:''}${i.party?`<br><span class="small mute">${esc(i.party)}</span>`:''}${i.ref?`<br><span class="small mute">${esc(i.ref)}</span>`:''}</td><td>${esc(i.cat)}${i.dir==='in'?' <span class="pill in">In</span>':''}</td><td>${esc(i.firm)}</td><td>${esc([i.bank,i.mode].filter(Boolean).join(' · '))}</td><td>${i.freq==='monthly'?'Due on '+esc(i.due):esc(fq[i.freq]||i.freq)+': '+esc(i.due)+' '+(i.months||[]).map(x=>MN[x-1]?.slice(0,3)).join(', ')}${i.prep&&i.freq==='monthly'&&i.dir==='out'?`<br><span class="small mute">cheque to be prepared on or before ${esc(i.prep)}</span>`:''}</td><td class="num">${i.amt!=null&&i.amt!==''?inr(i.amt):i.dir==='task'?'':`<span class="small mute">As per bill${i.est?'<br>est. '+inr(i.est):''}</span>`}</td><td class="num">${dueMap[id]?`<b style="color:${dueMap[id].overdue?'var(--bad)':'var(--ink)'}">${inr(dueMap[id].amt)}</b><br><span class="small mute">${dueMap[id].overdue?'overdue ':'due '}${dd(dueMap[id].due)}</span>`:'<span class="mute">—</span>'}</td><td><button class="sm" type="button" data-a="view" data-k="item:${id}">View</button> <button class="sm" type="button" data-a="edititem" data-k="${id}">Edit</button></td></tr>`).join('')}</tbody></table></div></div>`;
 };
 
 V.setup=()=>{
@@ -830,9 +850,12 @@ const cheqBooks=()=>S.set.cheqBooks||[];
 function parseChequeNo(ref){const m=/(\d+)\s*$/.exec(String(ref==null?'':ref).trim());return m?+m[1]:null}
 // The only payment modes this app offers. NEFT & RTGS "refer to cheque" (the owner's wording): they
 // carry a cheque number and are tracked against cheque books, Online carries a UTR, Autodebit neither.
-const MODES=['NEFT','RTGS','Online','Autodebit'];
-const chequeMode=m=>/neft|rtgs/i.test(m||'');
-const utrMode=m=>/online/i.test(m||'');
+const MODES=['NEFT','RTGS','Cheque','PhonePe','Online','Autodebit','Third Party'];
+// Standing statutory / government payees that aren't in the synced Contact Master but are always needed
+// in the party pickers. Merged into S.parties by loadParties().
+const EXTRA_PARTIES=['GVMC'];
+const chequeMode=m=>/neft|rtgs|cheque/i.test(m||'');
+const utrMode=m=>/online|phonepe/i.test(m||'');
 const MODE_OPTS=cur=>MODES.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}</option>`).join('');
 // Some seeded items carry modes that no longer exist (Cheque, SI). Map them to the current set on load
 // so the Master page and pickers never show a dropped mode; editing such an item then persists the fix.
@@ -908,12 +931,12 @@ function cheqBookDlg(id){
   const v=b?{...b,remindAt:Math.max(20,+b.remindAt||20)}:{bankId:banks[0].id,prefix:'',startNo:'',leaves:100,remindAt:20,issuedOn:ymd(T),note:''};
   const body=`<h2>${id?'Edit cheque book':'Add cheque book'}</h2>
   <div class="form">
-  <label class="full">Bank account<select name="bankId" required>${banks.map(x=>`<option value="${esc(x.id)}"${x.id===v.bankId?' selected':''}>${esc(x.bank)} · ${esc(maskAcc(x.accNumber))}${x.firm?' · '+esc(x.firm):''}</option>`).join('')}</select></label>
-  <label>Start cheque no.<input type="number" name="startNo" value="${esc(v.startNo)}" required placeholder="312001"></label>
-  <label>Leaves in book<input type="number" name="leaves" min="1" value="${esc(v.leaves)}" required></label>
-  <label>Remind when leaves left ≤<input type="number" name="remindAt" min="0" value="${esc(v.remindAt)}"></label>
-  <label>Issued on<input type="date" name="issuedOn" value="${esc(v.issuedOn)}"></label>
-  <label class="full">Note<input name="note" value="${esc(v.note)}" placeholder="optional"></label>
+  <label class="full">Bank account${info('Which account this cheque book belongs to.')}<select name="bankId" required>${banks.map(x=>`<option value="${esc(x.id)}"${x.id===v.bankId?' selected':''}>${esc(x.bank)} · ${esc(maskAcc(x.accNumber))}${x.firm?' · '+esc(x.firm):''}</option>`).join('')}</select></label>
+  <label>Start cheque no.${info('The number on the first leaf. Example: 312001.')}<input type="number" name="startNo" value="${esc(v.startNo)}" required placeholder="312001"></label>
+  <label>Leaves in book${info('How many cheque leaves the book has. Example: 100.')}<input type="number" name="leaves" min="1" value="${esc(v.leaves)}" required></label>
+  <label>Remind when leaves left ≤${info('Get an alert once this few leaves remain. Example: 20.')}<input type="number" name="remindAt" min="0" value="${esc(v.remindAt)}"></label>
+  <label>Issued on${info('The day the bank gave you this book. Example: 22 Dec 2026.')}<input type="date" name="issuedOn" value="${esc(v.issuedOn)}"></label>
+  <label class="full">Note${info('Anything to remember about this book. Optional.')}<input name="note" value="${esc(v.note)}" placeholder="optional"></label>
   </div><p class="small mute">Cheque numbers run ${v.startNo!==''?`from ${(+v.startNo||0)} to ${(+v.startNo||0)+(+v.leaves||0)-1}`:'from the start number for the number of leaves'}. Used leaves are counted from BRS entries with mode NEFT or RTGS.</p>`;
   openDlg(body,`${id?'<button value="del" class="sm" style="margin-right:auto" formnovalidate>Delete</button>':''}<button value="cancel" formnovalidate>Cancel</button><button value="save" class="pri">Save</button>`,async(bt,fd)=>{
     const list=[...cheqBooks()];
@@ -1129,6 +1152,19 @@ dlg.addEventListener('close',()=>dlg.classList.remove('show'),sig);
  * forms were being thrown away. Escape is blocked for the same reason. */
 $('#dlgX').addEventListener('click',()=>dlg.close(),sig);
 dlg.addEventListener('cancel',e=>e.preventDefault(),sig);
+/* ---------- help tooltip (the little "i") ----------
+ * One shared floating bubble for every .ihelp[data-tip]. The CSS ::after version got clipped by
+ * the dialog's overflow:auto (it looked cut-off and stuck), so this is position:fixed and gets
+ * reparented into the open <dialog>'s top layer before each show. Hover + keyboard/tap focus. */
+const tip=document.createElement('div');tip.className='wd-tip';tip.setAttribute('role','tooltip');let tipFor=null;
+function showTip(el){const t=el.getAttribute('data-help');if(!t)return;tip.textContent=t;(el.closest('dialog')||wd).appendChild(tip);tip.classList.remove('below');tip.style.visibility='hidden';tip.classList.add('on');const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,cx=r.left+r.width/2;let left=Math.max(8,Math.min(cx-w/2,innerWidth-w-8)),top=r.top-h-9;if(top<8){top=r.bottom+9;tip.classList.add('below')}tip.style.left=left+'px';tip.style.top=top+'px';tip.style.setProperty('--ax',Math.max(12,Math.min(cx-left,w-12))+'px');tip.style.visibility='';tipFor=el}
+function hideTip(){if(!tipFor)return;tip.classList.remove('on');tipFor=null}
+const ihelpAt=e=>e.target&&e.target.closest&&e.target.closest('.ihelp[data-help]');
+wd.addEventListener('pointerover',e=>{const el=ihelpAt(e);if(el&&el!==tipFor)showTip(el)},sig);
+wd.addEventListener('pointerout',e=>{const el=ihelpAt(e);if(el&&el===tipFor)hideTip()},sig);
+wd.addEventListener('focusin',e=>{const el=ihelpAt(e);if(el)showTip(el)},sig);
+wd.addEventListener('focusout',e=>{const el=ihelpAt(e);if(el&&el===tipFor)hideTip()},sig);
+addEventListener('scroll',hideTip,{capture:true,signal:ac.signal});
 // Lock the page behind the drawer/modal so the background can't scroll while it's open.
 dlg.addEventListener('close',()=>{dlg.classList.remove('show');document.documentElement.style.overflow='';document.body.style.overflow=''},sig);
 function openDlg(body,ft,save,opts){$('#dlgBody').innerHTML=body;$('#dlgFt').innerHTML=ft;pick($('#dlgBody'),true);$('#dlgErr').classList.add('hide');onSave=save;dlg.classList.toggle('mid',!!(opts&&opts.mid));dlg.classList.toggle('wide',!!(opts&&opts.wide));if(!dlg.open){document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';dlg.showModal();requestAnimationFrame(()=>dlg.classList.add('show'))}
@@ -1159,6 +1195,22 @@ $('#dlgForm').addEventListener('submit',async e=>{const v=e.submitter&&e.submitt
  * old WorkDesk's "Payment — in or out" shape: direction first, then fields that change with the mode
  * (NEFT/RTGS carry a cheque no., Online a UTR), a required bank account and a Contact-Master party —
  * never a free-typed one. Still writes the same log record, so BRS / cheque register are unchanged. */
+/* Dashboard "Record a payment" → pick which scheduled item you're clearing, then fall through to the
+ * normal entry form prefilled with its outstanding amount. Lists this month's open occurrences plus any
+ * still-open overdue ones (both payable and receivable); tasks aren't payments, so they're left out. The
+ * master is never touched — recording a log against the occurrence is what marks it off. */
+function pickPayDlg(){
+  const end=new Date(T.getFullYear(),T.getMonth()+1,0);
+  const open=occRange(addD(T,-370),end).filter(o=>o.st!=='done'&&o.st!=='skipped'&&o.it.dir!=='task');
+  const rank={overdue:0,partial:1,pending:2};
+  open.sort((a,b)=>(rank[a.st]??3)-(rank[b.st]??3)||a.due-b.due||a.it.name.localeCompare(b.it.name));
+  const rows=open.map(o=>`<li class="rowclick" data-a="rec" data-k="${esc(o.id)}|${esc(o.per)}"><span class="d">${dd(o.due)}</span><span class="t">${esc(o.it.name)}<small>${esc(o.it.bank||o.it.cat)} · ${o.it.dir==='in'?'receivable':'payable'}</small></span><span class="num">${o.none?'<span class="pill">no est.</span>':o.it.dir==='in'?`<span style="color:var(--in)">+${inrS(o.left)}</span>`:inrS(o.left)}<br>${stPill(o)}</span></li>`).join('');
+  const body=`<h2>Record a payment</h2>
+  <p class="small mute">Pick the scheduled item you're clearing — the form opens with the amount still due and marks it off once you save. The schedule itself isn't changed.</p>
+  <ul class="list n7scroll">${rows||'<li class="mute">Nothing pending — every scheduled item is settled.</li>'}</ul>
+  <p class="small" style="margin-top:12px"><button type="button" class="linklike" data-a="recoff">Not on the schedule — log a one-off entry</button></p>`;
+  openDlg(body,`<button value="cancel" formnovalidate>Close</button>`,null,{mid:true});
+}
 function recDlg(key,date,logId,presetBank){
   let l=logId?{...S.logs[logId]}:null,it=null,o=null;
   if(key){const[id,p]=key.split('|');it=S.items[id];const[yy,mm]=p.split('-').map(Number);o=occ(yy,mm-1).find(x=>x.id===id)}
@@ -1182,21 +1234,20 @@ function recDlg(key,date,logId,presetBank){
   <input type="hidden" name="per" value="${esc(v.per||'')}">
   ${dir?'':'<p class="small mute" id="recIOHint" style="margin:0 0 7px">Start here — is this money coming <b>in</b> or going <b>out</b>?</p>'}
   <div class="iodir" id="recIO">
-    <button type="button" class="iobtn${dir==='in'?' on':''}" data-a="iodir" data-k="in"><svg class="ioico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg><span class="iolab"><b>In</b><span>Money received</span></span></button>
-    <button type="button" class="iobtn${dir==='out'?' on':''}" data-a="iodir" data-k="out"><svg class="ioico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg><span class="iolab"><b>Out</b><span>Money paid</span></span></button>
+    <button type="button" class="iobtn${dir==='in'?' on':''}" data-a="iodir" data-k="in"><svg class="ioico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg><span class="iolab"><b>In</b><span>Receipt</span></span></button>
+    <button type="button" class="iobtn${dir==='out'?' on':''}" data-a="iodir" data-k="out"><svg class="ioico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg><span class="iolab"><b>Out</b><span>Payment</span></span></button>
   </div>
   <div class="form" style="margin-top:14px">
-  <label class="full">Bank account<span class="req">*</span>${bankSelect('recBank',v.bankId||v.bank,{required:true,empty:'Select bank account'})}</label>
-  <div><div class="minilbl">Date<span class="req">*</span></div><div class="seg"><button type="button" class="segb${isToday?' on':''}" data-a="recday" data-k="today">Today</button><button type="button" class="segb${isToday?'':' on'}" data-a="recday" data-k="other">Other</button></div><input type="date" name="date" id="recDate" value="${esc(v.date||today)}" required></div>
-  <label><span id="recModeLbl">${dir==='in'?'Received by':dir==='out'?'Payment mode':'Mode'}</span><span class="req">*</span><select name="mode" id="recMode"><option value="">— Mode —</option>${MODE_OPTS(mode)}</select></label>
-  <label id="recChequeWrap"${chequeMode(mode)?'':' class="hide"'}><span id="recChequeLbl">${dir==='in'?'Instrument / cheque no.':'Cheque no.'}</span><span class="req${chequeMode(mode)?'':' hide'}" id="recChequeReq">*</span><input name="cheque" id="recCheque" value="${esc(chequeVal)}" list="cheqNos" inputmode="numeric" autocomplete="off" data-own="${esc(ownCheque)}"><span class="fieldhint" id="recChequeHint"></span></label>
-  <label id="recUtrWrap"${utrMode(mode)?'':' class="hide"'}>UTR<span class="req">*</span><input name="utr" id="recUtr" value="${esc(utrVal)}" autocomplete="off"></label>
-  <label>Value ₹<span class="req">*</span><input type="number" step="0.01" name="value" id="recValue" value="${esc(v.amt??'')}" placeholder="0.00" style="text-align:right" required></label>
-  <label class="full"><span id="recPartyLbl">${dir==='in'?'Received from':dir==='out'?'Paid to':'Party'}</span><span class="req">*</span>${partySelect('party',oneoff?(v.desc||''):(it?it.party:''),{id:'recParty'})}</label>
-  ${oneoff?'<input type="hidden" name="kind" value="paid">':`<label>Status<select name="kind"><option value="paid"${v.kind==='paid'?' selected':''}>Paid / received in full</option><option value="part"${v.kind==='part'?' selected':''}>Part payment</option><option value="skip"${v.kind==='skip'?' selected':''}>Not payable this month</option></select></label>`}
-  <label class="full">Narration <span class="req">*</span> <span class="small mute">(as per Tally)</span><input name="narration" id="recNarr" value="${esc(v.narration||'')}" placeholder="e.g. Payment made to Sree Padmavathi Impex towards Aug-26 supply"></label>
-  <label class="full">Remarks<span class="req">*</span><textarea name="rem" rows="2">${esc(v.rem||'')}</textarea></label>
-  <label class="full remfield">Set a reminder<span class="req">*</span> <span class="small mute">(a personal to-do on your calendar &amp; the bell)</span><input type="date" name="remindOn" id="recRemind" value="${esc(v.remindOn||'')}">
+  <label class="full">Bank account<span class="req">*</span>${info('Which registered account the money moves through. Example: Karur Vysya ••6229.')}${bankSelect('recBank',v.bankId||v.bank,{required:true,empty:'Select bank account'})}</label>
+  <div><div class="minilbl">Date<span class="req">*</span>${info('The day the money actually moved. Example: 22 Dec 2026.')}</div><div class="seg"><button type="button" class="segb${isToday?' on':''}" data-a="recday" data-k="today">Today</button><button type="button" class="segb${isToday?'':' on'}" data-a="recday" data-k="other">Other</button></div><input type="date" name="date" id="recDate" value="${esc(v.date||today)}" required></div>
+  <label><span id="recModeLbl">${dir==='in'?'Received by':dir==='out'?'Payment mode':'Mode'}</span><span class="req">*</span>${info('How it was paid or received. Example: NEFT, RTGS, Cheque, Cash.')}<select name="mode" id="recMode"><option value="">— Mode —</option>${MODE_OPTS(mode)}</select></label>
+  <label id="recChequeWrap"${chequeMode(mode)?'':' class="hide"'}><span id="recChequeLbl">${dir==='in'?'Instrument / cheque no.':'Cheque no.'}</span><span class="req${chequeMode(mode)?'':' hide'}" id="recChequeReq">*</span>${info('The number printed on the cheque. Example: 312045.')}<input name="cheque" id="recCheque" value="${esc(chequeVal)}" list="cheqNos" inputmode="numeric" autocomplete="off" data-own="${esc(ownCheque)}"><span class="fieldhint" id="recChequeHint"></span></label>
+  <label id="recUtrWrap"${utrMode(mode)?'':' class="hide"'}>UTR<span class="req">*</span>${info('The bank reference for the transfer — the UTR on an NEFT or RTGS.')}<input name="utr" id="recUtr" value="${esc(utrVal)}" autocomplete="off"></label>
+  <label>Amount ₹<span class="req">*</span>${info('How much moved, in rupees. Example: 29571.00.')}<input type="number" step="0.01" name="value" id="recValue" value="${esc(v.amt??'')}" placeholder="0.00" style="text-align:right" required></label>
+  <label class="full"><span id="recPartyLbl">Firm / Party</span><span class="req">*</span>${info('Who you paid, or who paid you. Example: APEPDCL.')}${partySelect('party',oneoff?(v.desc||''):(it?it.party:''),{id:'recParty'})}</label>
+  ${oneoff?'<input type="hidden" name="kind" value="paid">':`<label>Status${info('Paid in full, a part payment, or not payable this month.')}<select name="kind"><option value="paid"${v.kind==='paid'?' selected':''}>Paid / received in full</option><option value="part"${v.kind==='part'?' selected':''}>Part payment</option><option value="skip"${v.kind==='skip'?' selected':''}>Not payable this month</option></select></label>`}
+  <label class="full">Narration <span class="req">*</span>${info('The line that goes into Tally, in your words. Example: Payment to Sree Padmavathi Impex, Aug-26 supply.')} <span class="small mute">(as per Tally)</span><input name="narration" id="recNarr" value="${esc(v.narration||'')}" placeholder="e.g. Payment made to Sree Padmavathi Impex towards Aug-26 supply"></label>
+  <label class="full remfield">Set a reminder<span class="req">*</span>${info('A personal to-do on your calendar and the bell. Example: follow up in a week.')} <span class="small mute">(a personal to-do on your calendar &amp; the bell)</span><input type="date" name="remindOn" id="recRemind" value="${esc(v.remindOn||'')}">
   <span class="seg remext"><button type="button" class="segb" data-a="remext" data-k="d1">+1 day</button><button type="button" class="segb" data-a="remext" data-k="d7">+1 week</button><button type="button" class="segb" data-a="remext" data-k="m1">+1 month</button></span></label></div>
   <div class="recwarn hide" id="recWarn"></div>
   <datalist id="cheqNos"></datalist>`;
@@ -1210,14 +1261,13 @@ function recDlg(key,date,logId,presetBank){
     const party=fd.party||'';
     if(!party){alertMsg('Choose a party from the Contact Master.');return false}
     if(!(fd.narration||'').trim()){alertMsg('Enter the narration (as per Tally).');return false}
-    if(!(fd.rem||'').trim()){alertMsg('Enter the remarks.');return false}
     if(!(fd.remindOn||'').trim()){alertMsg('Set a reminder date.');return false}
     if(chequeMode(m)&&!(fd.cheque||'').trim()){alertMsg('Enter the cheque number for '+m+'.');return false}
     if(utrMode(m)&&!(fd.utr||'').trim()){alertMsg('Enter the UTR for '+m+'.');return false}
     const ref=chequeMode(m)?(fd.cheque||''):utrMode(m)?(fd.utr||''):(fd.utr||fd.cheque||'');
     const bk=bankById(fd.bank)||bankFor(fd.bank);
     if(dirv==='out'&&chequeMode(m)&&fd.cheque){const no=parseChequeNo(fd.cheque);if(bk&&no!=null){const used=usedChequeNos(bk.id);if(used.has(no)&&!(l&&parseChequeNo(l.ref)===no)){alertMsg('Cheque '+fd.cheque+' is already used on '+bk.bank+'.');return false}}}
-    const d={item:fd.item||'',date:fd.date,per:fd.per||fd.date.slice(0,7),dir:dirv,amt,kind:fd.kind||'paid',mode:m,bank:bk?bk.bank:fd.bank,bankId:bk?bk.id:(l?.bankId||''),ref,party,rem:fd.rem,narration:fd.narration||'',desc:fd.item?(l?.desc||''):party,ts:l?.ts||Date.now(),by:l?.by||S.me||''};
+    const d={item:fd.item||'',date:fd.date,per:fd.per||fd.date.slice(0,7),dir:dirv,amt,kind:fd.kind||'paid',mode:m,bank:bk?bk.bank:fd.bank,bankId:bk?bk.id:(l?.bankId||''),ref,party,rem:l?.rem||'',narration:fd.narration||'',desc:fd.item?(l?.desc||''):party,ts:l?.ts||Date.now(),by:l?.by||S.me||''};
     // Maker-checker: a checker (Admin/Approver) auto-approves; a maker (Uploader) lands it pending.
     d.status=(!APPROVALS||S.canApprove)?'approved':'pending';
     await wr('logs',logId||null,d);
@@ -1239,7 +1289,7 @@ function recValidate(){
   if(cw)cw.classList.toggle('hide',!chequeMode(mode));
   if(uw)uw.classList.toggle('hide',!utrMode(mode));
   const inDir=dir==='in';
-  const _pl=$('#recPartyLbl');if(_pl)_pl.textContent=inDir?'Received from':dir==='out'?'Paid to':'Party';
+  const _pl=$('#recPartyLbl');if(_pl)_pl.textContent='Firm / Party';
   const _ml=$('#recModeLbl');if(_ml)_ml.textContent=inDir?'Received by':dir==='out'?'Payment mode':'Mode';
   const _cl=$('#recChequeLbl');if(_cl)_cl.textContent=inDir?'Instrument / cheque no.':'Cheque no.';
   const _cr=$('#recChequeReq');if(_cr)_cr.classList.toggle('hide',!chequeMode(mode));
@@ -1268,11 +1318,10 @@ function recValidate(){
   // Every field counts: the desk wants a complete record, so Save stays off until nothing is missing.
   const val_=n=>((f.elements[n]&&f.elements[n].value)||'').trim();
   const miss=[];if(!dir)miss.push('In or Out');
-  if(!bank)miss.push('Bank account');if(!(val>0))miss.push('Value');
+  if(!bank)miss.push('Bank account');if(!(val>0))miss.push('Amount');
   if(!mode)miss.push(inDir?'Received by':'Mode');
   if(!val_('party'))miss.push('Party');
   if(!val_('narration'))miss.push('Narration');
-  if(!val_('rem'))miss.push('Remarks');
   if(!val_('remindOn'))miss.push('Reminder date');
   if(chequeMode(mode)&&!val_('cheque'))miss.push('Cheque no.');
   if(utrMode(mode)&&!val_('utr'))miss.push('UTR');
@@ -1365,12 +1414,8 @@ function syncDlg(){const F=$('#dlgForm');if(!F||!F.elements.freq)return;const di
   // Required follows visibility: a hidden required control blocks submit with nothing to focus.
   const show=(id,on,req)=>{const e=$('#'+id);if(!e)return;e.classList.toggle('hide',!on);
     if(req!==false)e.querySelectorAll('input,select,textarea').forEach(f=>{f.required=on})};
-  // A credit card is not always paid from a registered account, so its bank field stays optional.
-  const bankOpt=!!(CATS[(F.elements.cat&&F.elements.cat.value)||'']||{}).bankOptional;
-  show('fMonths',fq!=='monthly');show('fBank',dir!=='task',!bankOpt);show('fMode',dir!=='task');show('fPrep',dir!=='in');
-  const fb=$('#fBank');
-  if(fb){if(bankOpt)fb.querySelectorAll('input,select,textarea').forEach(f=>{f.required=false});
-    const star=fb.querySelector('.req');if(star)star.classList.toggle('hide',bankOpt);}
+  // Bank account is optional on a schedule entry — you set the account when you record a payment against it.
+  show('fMonths',fq!=='monthly');show('fBank',dir!=='task',false);show('fMode',dir!=='task');show('fPrep',dir!=='in');
   // Fixed amount and estimate are the one either/or on the form — checked as a pair on save.
   show('fAmt',dir!=='task',false);show('fEst',dir!=='task',false)}
 /* The name writes itself from the category answers until the user types their own. */
@@ -1391,11 +1436,11 @@ function itemDlg(id,readOnly){
   <label class="full">Name<span class="req">*</span>${info('Written for you from the answers above. Edit it if your team calls it something else.')}<input name="name" id="itemName" value="${esc(i.name)}"${id?' data-touched="1"':''} required placeholder="Written for you from the details above — edit it if you like"></label>
   <label>Type${info('Payment is money going out. Receipt is money coming in. A follow-up task has no money attached.')}<select name="dir"><option value="out"${i.dir==='out'?' selected':''}>Payment</option><option value="in"${i.dir==='in'?' selected':''}>Receipt</option><option value="task"${i.dir==='task'?' selected':''}>Follow-up task</option></select></label>
   <label>Firm<span class="req">*</span>${info('Which of your firms this entry belongs to.')}<input name="firm" list="firms" value="${esc(i.firm)}" required></label><label id="partyLab">${esc(CATS[i.cat]?.party||'Payee / party')}<span class="req">*</span>${info('Who you pay, or who pays you.')}${partyControl(i.cat,i.party,{required:true})}</label>
-  <label id="fBank">Bank account<span class="req">*</span>${info('The account the money leaves from, or arrives in.')}${pickList('bank',i.bank,bankOpts(),{empty:'— Select account —'})}</label><label id="fMode">Mode<span class="req">*</span>${info('How it is paid — NEFT, RTGS, online or auto-debit.')}${pickList('mode',i.mode,MODES,{empty:'— Select mode —'})}</label>
+  <label id="fBank">Bank account${info('The account the money leaves from, or arrives in. Optional — you can set it when you record a payment.')}${bankItemSelect(i.bank)}</label><label id="fMode">Mode<span class="req">*</span>${info('How it is paid — NEFT, RTGS, online or auto-debit.')}${pickList('mode',i.mode,MODES,{empty:'— Select mode —'})}</label>
   <label>Frequency${info('How often it repeats.')}<select name="freq">${[['monthly','Monthly'],['quarterly','Quarterly'],['halfyearly','Half-yearly'],['yearly','Yearly']].map(([k,v])=>`<option value="${k}"${i.freq===k?' selected':''}>${v}</option>`).join('')}</select></label>
   <label id="fMonths">Payment month<span class="req">*</span>${info('Which month the payment falls in — 4 means April. For quarterly or half-yearly, list each one: 3,6,9,12.')}<input name="months" value="${esc((i.months||[]).join(','))}"></label>
   <label>Due day<span class="req">*</span>${info('The day of the month the money must reach them. A day the month does not have becomes the month end, so 31 in February is the 28th.')}<input type="number" min="1" max="31" name="due" value="${esc(i.due)}" required></label><label id="fPrep">Prepare cheque on day<span class="req">*</span>${info('The day you start the payment — write the cheque, set up the transfer — so it reaches them by the due day.')}<input type="number" min="1" max="31" name="prep" value="${esc(i.prep)}"></label>
-  <label id="fAmt">Fixed amount ₹<span class="req">*</span>${info('Use this when the amount is the same every time. For a bill that changes, leave it blank and fill Your estimate instead.')}<input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">Your estimate ₹${info('For an as-per-bill entry — roughly what to expect, so the fund planner can allow for it.')}<input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
+  <label id="fAmt">Fixed amount ₹<span class="req">*</span>${info('Use this when the amount is the same every time. For a bill that changes, leave it blank and fill As per bill (actual) instead.')}<input type="number" step="0.01" name="amt" value="${esc(i.amt)}"></label><label id="fEst">As per bill (actual) ₹${info('For an as-per-bill entry — roughly what to expect, so the fund planner can allow for it.')}<input type="number" step="0.01" name="est" value="${esc(i.est)}"></label>
   ${S.isAdmin?'':'<p class="small mute full">Saving sends this for Admin approval — it will show as Needs review until an Admin confirms it.</p>'}
   <label class="full">Notes<span class="req">*</span>${info('Standing instructions, reference numbers, anything the next person needs to know.')}<textarea name="notes" rows="2" required>${esc(i.notes)}</textarea></label></div>
   <datalist id="firms">${firms.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
@@ -1420,7 +1465,7 @@ function itemDlg(id,readOnly){
     const status=S.isAdmin?(i.status||'active'):(APPROVALS?'review':'active');
     const d={name,cat,dir:fd.dir,firm:fd.firm,party:fd.party,bank:fd.bank,bankId:(bankFor(fd.bank)||{}).id||'',mode:fd.mode,ref,freq:fd.freq,months:fd.months.split(/[ ,]+/).map(Number).filter(x=>x>=1&&x<=12),due:+fd.due,prep:n(fd.prep),amt:n(fd.amt),est:n(fd.est),status,notes:fd.notes,meta,end};
     if(d.freq!=='monthly'&&!d.months.length){alertMsg('Enter the month(s) for a non-monthly entry.');return false}
-    if(d.dir!=='task'&&d.amt==null&&d.est==null){alertMsg('Enter the fixed amount — or, if the bill varies, your estimate.');return false}
+    if(d.dir!=='task'&&d.amt==null&&d.est==null){alertMsg('Enter the fixed amount — or, if the bill varies, the as-per-bill (actual) figure.');return false}
     d.var=d.amt==null;
     d.hist=[...(i.hist||[]),{at:new Date().toISOString(),by:S.isAdmin?'Admin':'Uploader',status}];
     await wr('items',id||null,d);
@@ -1470,7 +1515,7 @@ function suggestTo(datalistId,q){
  * empty. The live Contact Master takes over the moment it returns anything. */
 async function loadParties(){
   try{
-    if(!S.parties){const r=await store.suggestContacts('',1000);const names=[...new Set((r||[]).map(c=>c.name).filter(Boolean))];S.parties=names.sort((a,b)=>a.localeCompare(b));}
+    if(!S.parties){const r=await store.suggestContacts('',1000);const names=[...new Set([...EXTRA_PARTIES,...(r||[]).map(c=>c.name).filter(Boolean)])];S.parties=names.sort((a,b)=>a.localeCompare(b));}
     wd.querySelectorAll('select.partySel').forEach(sel=>{
       const cur=sel.dataset.sel||sel.value||'';
       const legacy=cur&&!S.parties.includes(cur)?`<option value="${esc(cur)}" selected>${esc(cur)} (not in Contact Master)</option>`:'';
@@ -1490,7 +1535,7 @@ async function boot(){
   try{
     const data=await store.load();
     S.items=normItemModes(data.items||{});S.logs=data.logs||{};if(data.settings)S.set={...S.set,...data.settings};
-    S.live=true;banner('');render();remindTasks();remindHeadroom();remindCheques();
+    S.live=true;banner('');render();remindTasks();remindDues();remindHeadroom();remindCheques();
     if(store.contactSyncStatus)store.contactSyncStatus().then(s=>{S.contactSync=s;render()});
   }catch(e){
     S.live=true;const em='Your data could not be reached. '+((e&&e.message)||'')+' You can keep working but changes may not be saved.';banner(em,1);notify(em,'warn');render();
@@ -1541,6 +1586,8 @@ wd.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retur
   else if(a==='mnext'){let[yy,mm]=S.ym;if(++mm>11){mm=0;yy++}S.ym=[yy,mm];render()}
   else if(a==='day'){S.sel=+k;render();setTimeout(()=>$('#dayPanel')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
   else if(a==='rec'){e.preventDefault();recDlg(k,b.dataset.d,null,b.dataset.bank)}
+  else if(a==='pickpay'){e.preventDefault();pickPayDlg()}
+  else if(a==='recoff'){e.preventDefault();recDlg()}
   else if(a==='remext'){e.preventDefault();const el=$('#recRemind');if(el){const d=el.value?pd(el.value):new Date(T.getTime());if(k==='m1')d.setMonth(d.getMonth()+1);else d.setDate(d.getDate()+(k==='d7'?7:1));const v=ymd(d);if(el._flatpickr)el._flatpickr.setDate(v,true);else el.value=v;recValidate()}}
   else if(a==='tasksnooze'){const list=[...(S.set.tasks||[])],t=list.find(x=>x.id===k);if(t&&t.owner===S.me&&S.canEdit){const d=pd(t.date);d.setDate(d.getDate()+7);t.date=ymd(d);saveTasks(list);toast('Reminder moved to '+dd(d)+'.')}}
   else if(a==='iodir'){e.preventDefault();const f=$('#dlgForm');if(f&&f.elements.dir){f.elements.dir.value=k;$('#recIO')?.querySelectorAll('.iobtn').forEach(x=>x.classList.toggle('on',x.dataset.k===k));recValidate()}}

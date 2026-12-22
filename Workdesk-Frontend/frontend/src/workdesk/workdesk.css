@@ -333,9 +333,16 @@
 .wd .seg .segb:hover:not(.on){background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .wd .seg .segb.on{background:var(--ink);color:var(--bg)}
 .wd .req{color:var(--bad);margin-left:3px;font-weight:700}
-/* Beginner hint beside a field name. The explanation is the native title tooltip. */
+/* Beginner hint beside a field name. The explanation shows in a floating glass bubble (.wd-tip). */
 .wd .ihelp{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;border:1px solid var(--line);border-radius:50%;font:700 10px/1 Georgia,serif;font-style:italic;color:var(--mute);cursor:help;vertical-align:text-bottom;user-select:none}
-.wd .ihelp:hover{color:var(--ink);border-color:var(--mute)}
+.wd .ihelp:hover,.wd .ihelp:focus{color:var(--ink);border-color:var(--mute);outline:none}
+/* One shared, JS-positioned tooltip. position:fixed + reparented into the open <dialog> so the
+   dialog's own overflow:auto can never clip it (the old ::after was getting cut off and looked stuck).
+   Dark glass to sit over the ink modal backdrop; normal-weight white text. */
+.wd-tip{position:fixed;z-index:2147483000;max-width:270px;width:max-content;padding:8px 11px;border-radius:9px;font:400 12px/1.5 Inter,system-ui,sans-serif;font-style:normal;text-align:left;color:#fff;background:rgba(22,27,33,.74);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(16,20,24,.34);opacity:0;transform:translateY(2px);pointer-events:none;transition:opacity .1s ease,transform .1s ease}
+.wd-tip.on{opacity:1;transform:none}
+.wd-tip::after{content:"";position:absolute;top:100%;left:var(--ax,50%);width:0;height:0;margin-left:-5px;border:5px solid transparent;border-top-color:rgba(22,27,33,.74)}
+.wd-tip.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:rgba(22,27,33,.74)}
 .wd .remext{margin-top:7px}
 /* flatpickr wraps a static picker in an inline-block div, which would leave the reminder date half
    the width of every other field in the dialog. */
